@@ -1,0 +1,16 @@
+---
+// One tool on /tools: heading + its links (facts live here, not in Luisa's text boxes).
+interface Props { name: string; links: { label: string; href: string }[]; soon?: boolean }
+const { name, links, soon } = Astro.props;
+const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+---
+<h2 id={id}>{name}{soon && <span class="te-soon"> · coming soon</span>}</h2>
+{links.length > 0 && (
+  <p class="te-links">
+    {links.map((l, i) => <>{i > 0 && " · "}<a href={l.href}>{l.label}</a></>)}
+  </p>
+)}
+<style>
+.te-soon{font-weight:400;font-size:.6em;opacity:.65}
+.te-links{font-size:.9em;margin-top:-.4em}
+</style>

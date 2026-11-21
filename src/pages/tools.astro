@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import StructuredData from "@/components/StructuredData.astro";
+import config from "@/config";
+
+const tools = await getEntry("pages", "tools");
+
+if (!tools) {
+  throw new Error(
+    "Missing content entry: `tools.mdx` in `src/content/pages/`"
+  );
+}
+
+const { Content } = await render(tools);
+---
+
+<Layout
+  title={`${tools.data.title} | ${config.site.title}`}
+  description={tools.data.description}
+  ogImage={tools.data.ogImage}
+  canonicalURL={tools.data.canonicalURL}
+>
+  <Fragment slot="head">
+    <StructuredData type="website" />
+  </Fragment>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={tools.data.title} class="app-prose">
+    <Content />
+  </Main>
+
+  <Footer />
+</Layout>

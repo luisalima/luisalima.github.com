@@ -1,0 +1,33 @@
+---
+title: "Tools"
+description: "✍️ One line for search results and link previews: what these tools are for."
+---
+
+import ToolsMap from "@/components/ToolsMap.astro";
+import ToolEntry from "@/components/ToolEntry.astro";
+
+{/* SCAFFOLD: Luisa writes every ✍️ paragraph; headings and links live in ToolEntry (checked). Delete this comment when done. */}
+
+✍️ Intro, two or three sentences: the thread through these tools. Draft angle to rewrite or replace: each one checks something from the outside before you trust it.
+
+<ToolsMap part="map" title="✍️ The figure's claim, e.g. what you trust, and what checks it first" />
+
+<ToolEntry name="outside-in" soon links={[]} />
+
+✍️ One or two lines: what it does, who it's for. (Facts: a founder gives it their domain and gets a one-page report of what investors, customers and attackers can learn from public data; built on looot; open source in the looot org.)
+
+<ToolEntry name="agent-repo-preflight" links={[{ label: "Repository", href: "https://github.com/luisalima/agent-repo-preflight" }, { label: "Why I built it: Dear agent, part three", href: "/notes/dear-agent-sealed-artifact/" }]} />
+
+✍️ One or two lines. (Facts: clones a repo with no tokens in a throwaway container, lists the agent instruction files and everything that runs on open, flags red-flag wording; --agents asks Claude Code, Codex or Gemini CLI for a first read behind a network limit.)
+
+<ToolEntry name="autoscan-kit" links={[{ label: "Repository", href: "https://github.com/luisalima/autoscan-kit" }, { label: "Why I built it: Dependency scanning should be a default, not a discipline", href: "/essays/dependency-scanning-should-be-a-default/" }]} />
+
+✍️ One or two lines. (Facts: puts dependency scans where they fire on their own, so skipping a scan is harder than running it.)
+
+<ToolEntry name="looot" links={[{ label: "looot.ai", href: "https://looot.ai/?utm_source=luisalima.com&utm_medium=referral&utm_campaign=tools" }, { label: "Used in: How fast do CVEs travel?", href: "/notes/how-fast-do-cves-travel/" }, { label: "Tracking the fridges that went offline", href: "/notes/the-fridges-that-went-offline/" }]} />
+
+✍️ One or two lines, and that you cofounded it. (Facts: agents pick their own tools; outside-in runs on it.)
+
+{/* FOOTER */}
+
+✍️ Closing line: the advisory offer, with a link to get in touch.
