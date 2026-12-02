@@ -7,31 +7,87 @@ draft: true
 tags: ["open-weights", "local-models", "ai-fundamentals"]
 ---
 
+import SchoolDesk from "@/components/SchoolDesk.astro";
 import ThreeNumbers from "@/components/ThreeNumbers.astro";
-import LearnWithAgent from "@/components/LearnWithAgent.astro";
+import Staircase from "@/components/Staircase.astro";
+import PromptBox from "@/components/PromptBox.astro";
 
-{/* SCAFFOLD (Claude, 2026-12-02). Open-weight models, part 1 of a sequence:
-1 three numbers · 2 will it fit? · 3 quantization (try several quantized versions, measure the loss) · 4 evals (your own test set) · 5 how to try them (laptop, Hetzner/OpenRouter/Bedrock, own server) · later: architectures, speed, families.
-Format: first principles. The reader builds the reasoning; the figure shows the working, not just the answer.
-✍️ = your words. Facts under each prompt are checked (sources in src/data/open-weights.ts); delete them as you write.
-Customer work: anonymous. Don't name the customer, their sector only if you want ("a customer in healthcare" is your call).
-Series: fits the staged `running-local-agents` series (or a new one); decide before publishing, then add `series:` + `seriesOrder:`. */}
+{/* Open-weight models, part 1. Text agreed with Luisa section by section on 2026-12-02 (dictated, then edited).
+Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
+OPEN: title + description, the PromptBox intro line, series (staged running-local-agents?). */}
 
-✍️ **Opening scene.** A customer wants to run models inside their own network, and asks which open-weight model to pick. One concrete moment from that conversation (anonymous).
+This started in a customer meeting. Because of private data, the project needs a model that is close to frontier, but running locally. So the question was: what hardware do we need to buy to run it?
 
-✍️ **The three numbers.** Facts: memory (does it fit? GB of GPU memory), speed (is it fast enough? tokens per second, per request), quality (is it right often enough? a score on your own test set).
+That's when I realized I didn't know enough about AI hardware.
 
-✍️ **Build the first two yourself.** Lead the reader through the arithmetic before the figure. Facts:
-- Memory ≈ total parameters × bytes per parameter (16-bit = 2, 8-bit = 1, 4-bit = 0.5), plus room for context.
-- Speed, for one request: every new token reads the *active* parameters from memory once. So the ceiling is memory bandwidth ÷ (active parameters × bytes). An H100 moves 3,350 GB/s.
-- Worked example: gpt-oss-120b has 117B parameters, 5.1B active. At 4-bit: ~59 GB of weights (fits one 80 GB H100), and each token reads ~2.6 GB, so at most ~1,300 tokens/s on paper. Real servers get far less; the ceiling is for reasoning, not a promise.
+How big is the model you need? For the ones I use every day, like Opus and GPT, nobody outside knows: they don't publish how many parameters they have.
 
-<ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn't" note="Ceilings, not benchmarks: real throughput is lower. Parameter counts from each model card; bandwidth from vendor spec sheets. Sources in the post's data file." />
+So I'm writing a series of posts to learn it properly, and to help other people get there too. These models are open; knowing how to run them shouldn't be a niche skill.
 
-✍️ **The one you can't compute.** Quality isn't on any model card; leaderboards measure someone else's tasks. Why you measure it on your own cases (one example from the customer work, anonymous).
+So my answer to the customer was that it's difficult to pick hardware, and we shouldn't start there. We can only pick it for the models we know today, and those change every few months, or weeks, and sometimes even days.
 
-✍️ **So: quality first.** Your slide's line, in your words: memory and speed follow from the model you pick. Point to the next post (will it fit?) and the evals post.
+So I suggested an experimental approach: start at the top instead. First a frontier model, on data that isn't private (synthetic or de-identified cases), to see how good the answers can get. Then the largest open-weight model, running somewhere the customer accepts, to see how good they can get on hardware we control.
 
-<LearnWithAgent skill="three-numbers" ask="which open-weight model should I try for my use case?" />
+Then go down: smaller models, and the same models at lower precision, and see how much the quality decays. The last step before it drops below what the customer needs in terms of quality and speed will tell you what hardware to buy.
 
-{/* FOOTER: sources + "numbers checked on <date>". */}
+To see that drop, you need a test set made of the customer's own kind of cases.
+
+<Staircase title="Start at the top, step down" note="Illustrative numbers: the real ones come from the test set." />
+
+Whatever model you test, three numbers decide whether it works:
+
+- **Memory:** does it fit? Measured in gigabytes of GPU memory.
+- **Speed:** is it fast enough? Measured in tokens per second, per request.
+- **Quality:** is it right often enough? Measured as a score on your own test set.
+
+The first two you can work out on paper, from the model card. To see how, it helps to separate two things: parameters and context.
+
+Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's on the desk for this one request: your message, the files, the conversation so far.
+
+<SchoolDesk title="What it learned, and what’s on the desk" note="Press the button: the desk changes with every request, the parameters don’t." />
+
+Memory is mostly parameters: the number of parameters × the bytes each one takes. Speed is mostly the parameters that are active: every new token reads them once from memory.
+
+<ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn’t" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
+
+Quality is the one you can't work out on paper.
+
+Now paste a 200-page PDF into the chat. The parameters don't change. The context does, and it moves all three numbers:
+
+- **Memory grows:** every token in the context takes space. How much depends on the model's architecture.
+- **Speed drops:** the model reads the whole PDF before it writes the first word, and every word after that looks back over it.
+- **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172).
+
+One of the things many people don't know is that picking a smaller model can mean one of two things: it has two dials. You can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same parameters and the same vocabulary, but it stores what it learned more roughly, and it needs a quarter of the memory at 4-bit.
+
+What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit with the same memory, and there are papers on it ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). So again, whether it does that for your task is a quality question. I'm going to do a deep dive on it in a later post.
+
+Next in this series: will it fit (working out the memory for Amazon's new Ergo), quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
+
+<PromptBox
+  intro="✍️ One line from Luisa: what this prompt does."
+  prompt={`I want to understand what it takes to run an open-weight AI model myself.
+Be my tutor, not a calculator.
+
+My situation: [what I want to use it for, e.g. "answer questions about our internal documents"],
+on [my hardware, or "I don't know yet"].
+
+Teach me the three numbers that decide whether a model works for me:
+memory, speed and quality.
+
+How to teach me:
+- One step at a time. Before you show any working, ask me to estimate
+  the number first, and wait for my answer.
+- Memory: parameters × bytes per parameter (16-bit = 2, 8-bit = 1,
+  4-bit = 0.5), plus room for the context.
+- Speed: every new token reads the model's active parameters once, so
+  the ceiling is memory bandwidth ÷ (active parameters × bytes).
+  Tell me that real speed is lower.
+- Quality: help me write 5 test cases from my own work, with the answer
+  I would expect. This is the number no model card gives you.
+- Use one or two real open-weight models that fit my situation. Say
+  where every number comes from (the model card, a spec sheet). If you
+  can't look it up or aren't sure, say so instead of guessing.
+- At the end, ask me: what changes if I paste a 200-page PDF, and what
+  changes if I use the same model at 4-bit?`}
+/>

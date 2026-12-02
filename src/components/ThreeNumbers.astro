@@ -14,10 +14,12 @@ const data = JSON.stringify({ MODELS, PRECISIONS, HARDWARE });
     <div class="pills" data-k="m">{MODELS.map((m, i) => <button type="button" data-v={m.id} aria-pressed={i === 2 ? "true" : "false"}>{m.name}</button>)}</div>
     <p class="lab">Precision</p>
     <div class="pills" data-k="p">{PRECISIONS.map((p, i) => <button type="button" data-v={p.id} aria-pressed={i === 2 ? "true" : "false"}>{p.label}</button>)}</div>
+    <p class="lab">What you paste in</p>
+    <div class="pills" data-k="c"><button type="button" data-v="short" aria-pressed="true">A short question</button><button type="button" data-v="pdf" aria-pressed="false">A 200-page PDF</button></div>
     <div class="tn-cards">
-      <div class="tn-c"><p class="lab">Memory</p><p class="big" data-o="gb"></p><p class="work" data-o="gbw"></p></div>
-      <div class="tn-c"><p class="lab">Speed</p><p class="big" data-o="tps"></p><p class="work" data-o="tpsw"></p></div>
-      <div class="tn-c tn-q"><p class="lab">Quality</p><p class="big">?</p><p class="work">Not on any model card. Only your own test set can fill this one in.</p></div>
+      <div class="tn-c"><p class="lab">Memory</p><p class="big" data-o="gb"></p><p class="work" data-o="gbw"></p><p class="tn-pdf" data-o="gbp"></p></div>
+      <div class="tn-c"><p class="lab">Speed</p><p class="big" data-o="tps"></p><p class="work" data-o="tpsw"></p><p class="tn-pdf" data-o="tpsp"></p></div>
+      <div class="tn-c tn-q"><p class="lab">Quality</p><p class="big">?</p><p class="work">Not on any model card. Only your own test set can fill this one in.</p><p class="tn-pdf" data-o="qp"></p></div>
     </div>
   </div>
   {note && <figcaption class="ow-n" set:html={note} />}
@@ -28,6 +30,8 @@ figure.tn .tn-c{border-top:2px solid var(--blue);padding-top:10px;min-width:0}
 figure.tn .tn-q{border-top-color:var(--ochre)}
 figure.tn .tn-q .big{color:var(--ochre)}
 figure.tn .work{margin-top:6px}
+figure.tn .tn-pdf{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--ochre)}
+figure.tn .tn-pdf:empty{display:none}
 @media (max-width:640px){figure.tn .tn-cards{grid-template-columns:1fr}}
 </style>
 <script>
@@ -51,6 +55,10 @@ figure.tn .work{margin-top:6px}
         out("tps").textContent = "–";
         out("tpsw").textContent = "No speed until it fits.";
       }
+      const pdf = pick("c") === "pdf";
+      out("gbp").textContent = pdf ? "↑ More: every token of the PDF takes memory too. How much depends on the model's architecture." : "";
+      out("tpsp").textContent = pdf ? "↓ Slower: it reads all 200 pages before the first word, and each word after looks back over them." : "";
+      out("qp").textContent = pdf ? "↕ Either way: better if the answer is in the PDF, worse when it's buried in the middle." : "";
     };
     for (const g of f.querySelectorAll<HTMLElement>(".pills")) g.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest("button"); if (!b) return;

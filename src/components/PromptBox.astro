@@ -1,0 +1,29 @@
+---
+// End-of-post box: a prompt the reader copies into any AI assistant, which then tutors them
+// first-principles style. The intro line is Luisa's.
+interface Props { intro: string; prompt: string }
+const { intro, prompt } = Astro.props;
+---
+<aside class="pbx">
+  <p class="pbx-l">Learn it by doing</p>
+  <p class="pbx-i">{intro}</p>
+  <div class="pbx-p">{prompt.trim()}</div>
+  <button type="button" class="pbx-b">Copy the prompt</button>
+</aside>
+<style is:global>
+.pbx{margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:8px}
+.pbx-l{font-family:"Google Sans Code",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:0 0 6px}
+.pbx-i{margin:0 0 10px}
+.pbx-p{margin:0 0 12px;padding:12px 14px;font-family:"Google Sans Code",ui-monospace,monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;max-height:22em;overflow:auto;background:color-mix(in srgb,var(--foreground) 5%,transparent);border-radius:6px}
+.pbx-b{font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:6px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+</style>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>(".pbx")) {
+    const b = box.querySelector<HTMLButtonElement>(".pbx-b")!, code = box.querySelector(".pbx-p")!;
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(code.textContent ?? ""); b.textContent = "Copied"; }
+      catch { b.textContent = "Select the text and copy it"; }
+      setTimeout(() => (b.textContent = "Copy the prompt"), 2500);
+    });
+  }
+</script>

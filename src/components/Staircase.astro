@@ -1,0 +1,67 @@
+---
+// Open weights, post 1: the method. Start at the top, step down, stop at the last step that passes
+// both quality and speed. ILLUSTRATIVE numbers (no real scores yet). Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+interface Props { title: string; note?: string }
+const { title, note } = Astro.props;
+const STEPS = [
+  { name: "Frontier", sub: "safe data only", q: 95, tps: null, ref: true },
+  { name: "Largest open-weight", sub: "16-bit", q: 92, tps: 12 },
+  { name: "Mid-size model", sub: "16-bit", q: 88, tps: 30 },
+  { name: "Mid-size model", sub: "8-bit", q: 86, tps: 45 },
+  { name: "Mid-size model", sub: "4-bit", q: 64, tps: 60 },
+  { name: "Small model", sub: "16-bit", q: 52, tps: 80 },
+];
+const Q = 72, S = 20;
+const buy = STEPS.map((s, i) => ({ s, i })).filter(({ s }) => !s.ref && s.q >= Q && (s.tps ?? 0) >= S).pop()!.i;
+---
+<figure class="ow st">
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <div class="st-chart" style={`--q:${Q}`}>
+      <div class="st-line"></div>
+      {STEPS.map((s, i) => {
+        const slow = !s.ref && (s.tps ?? 0) < S, low = s.q < Q;
+        const cls = ["st-step", s.ref && "ref", slow && "slow", low && "low", i === buy && "buy"].filter(Boolean).join(" ");
+        return (
+          <div class={cls} style={`--h:${s.q};--d:${i * 0.35}s`}>
+            <span class="st-tps">{s.ref ? "reference" : `${s.tps} tok/s${slow ? " · too slow" : ""}`}</span>
+            <span class="st-bar"><b>{s.q}</b></span>
+            <span class="st-name">{s.name}<small>{s.sub}</small></span>
+          </div>
+        );
+      })}
+    </div>
+    <p class="work st-key">Bar: quality on your test set. <b class="st-k-line">Dashed line</b>: good enough. Above each bar: speed. <b class="st-k-buy">Buy for this one</b>: the last step that passes both. <b>Illustrative numbers.</b></p>
+    <button type="button" class="btn st-b">▶ Step down again</button>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.st .st-chart{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;--H:256px;--N:52px;height:calc(var(--H) + 24px);padding-top:24px}
+figure.st .st-line{position:absolute;left:0;right:0;bottom:calc(var(--N) + (var(--H) - 80px) * var(--q) / 100);border-top:2px dashed var(--ochre);z-index:1;pointer-events:none}
+figure.st .st-line span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--ochre)}
+figure.st .st-step{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;opacity:0;animation:stIn .5s ease-out var(--d) both}
+figure.st .st-bar{display:flex;align-items:flex-start;justify-content:center;height:calc((100% - 80px) * var(--h) / 100);background:var(--blue);border-radius:3px 3px 0 0;padding-top:4px;font-size:13px;color:var(--bg)}
+figure.st .st-tps{font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px;line-height:1.2}
+figure.st .st-name{height:var(--N);font-size:11.5px;line-height:1.25;text-align:center;padding-top:6px;color:var(--ink)}
+figure.st .st-name small{display:block;color:var(--muted)}
+figure.st .ref .st-bar{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+figure.st .slow .st-bar,figure.st .low .st-bar{background:#2a3340;color:var(--muted)}
+figure.st .slow .st-tps{color:var(--red)}
+figure.st .buy .st-bar{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+figure.st .buy .st-name{color:var(--green);font-weight:700}
+figure.st .st-key{margin-top:12px}
+figure.st .st-k-buy{color:var(--green)}
+figure.st .st-k-line{color:var(--ochre)}
+figure.st .st-b{margin-top:12px}
+@keyframes stIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:560px){figure.st .st-chart{gap:4px;--H:276px;--N:64px}figure.st .st-name{font-size:10px}figure.st .st-tps{font-size:9.5px}}
+</style>
+<script>
+  for (const f of document.querySelectorAll<HTMLElement>("figure.st")) {
+    f.querySelector("button")!.addEventListener("click", () => {
+      for (const s of f.querySelectorAll<HTMLElement>(".st-step")) { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }
+    });
+  }
+</script>

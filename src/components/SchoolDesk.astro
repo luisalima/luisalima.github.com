@@ -1,0 +1,50 @@
+---
+// Open weights, post 1: parameters (what the model learned, frozen) vs context (what's on the desk now).
+// Press "Another request": the desk changes, the parameters don't. Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+interface Props { title: string; note?: string }
+const { title, note } = Astro.props;
+const cells = Array.from({ length: 96 }, (_, i) => i);
+---
+<figure class="ow sd">
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <div class="sd-grid">
+      <div class="sd-col">
+        <p class="lab">Parameters · what it learned</p>
+        <div class="sd-params" aria-hidden="true">{cells.map((i) => <span style={`--o:${0.25 + ((i * 37) % 11) / 14}`} />)}</div>
+        <p class="work"><b>Billions of numbers</b>, set in training, then frozen. The same for every request and every user.</p>
+      </div>
+      <div class="sd-col">
+        <p class="lab">Context · on the desk now</p>
+        <div class="sd-desk" aria-live="polite"></div>
+        <p class="work"><b>What you send</b>, plus what it has written so far. Different for every request.</p>
+      </div>
+    </div>
+    <button type="button" class="btn sd-b">Another request</button>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.sd .sd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+figure.sd .sd-params{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:0 0 12px}
+figure.sd .sd-params span{aspect-ratio:1;border-radius:2px;background:var(--blue);opacity:var(--o)}
+figure.sd .sd-desk{min-height:132px;margin:0 0 12px;display:flex;flex-direction:column;gap:5px}
+figure.sd .sd-desk span{display:block;background:#151b23;border:1px solid #33404f;border-left:3px solid var(--ochre);border-radius:4px;padding:5px 8px;font-size:12.5px;animation:sdIn .35s ease-out both}
+figure.sd .sd-b{margin-top:16px}
+@keyframes sdIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media (max-width:560px){figure.sd .sd-grid{grid-template-columns:1fr}}
+</style>
+<script>
+  const DESKS = [
+    ["“What's the capital of Portugal?”"],
+    ["“Summarize this contract”", "contract.pdf · 200 pages", "its answer so far…"],
+    ["“Why does this test fail?”", "test output · 40 lines", "3 source files", "its answer so far…"],
+  ];
+  for (const f of document.querySelectorAll<HTMLElement>("figure.sd")) {
+    const desk = f.querySelector<HTMLElement>(".sd-desk")!; let i = 0;
+    const show = () => { desk.innerHTML = DESKS[i].map((t, k) => `<span style="animation-delay:${k * 0.12}s">${t}</span>`).join(""); };
+    f.querySelector("button")!.addEventListener("click", () => { i = (i + 1) % DESKS.length; show(); });
+    show();
+  }
+</script>
