@@ -1,7 +1,7 @@
 ---
 title: "Which open-weight model to run? Start at the top, then step down"
 pubDatetime: 2026-12-03T18:00:00.000Z
-description: "A customer asked what hardware to buy for running a model locally. My answer: start at the top, step down, and learn the three numbers that decide it."
+description: "A customer asked what hardware to buy for running a model locally. My answer: start at the top, step down. What are the numbers that decide the result?"
 kind: note
 draft: true
 tags: ["open-weights", "local-models", "ai-fundamentals"]
@@ -20,19 +20,19 @@ Title + description agreed 12-02. OPEN: the PromptBox intro line. Series: runnin
 
 This started in a customer meeting. Because of private data, the project needs a model that is close to frontier, but running locally. So the question was: what hardware do we need to buy to run it?
 
-That's when I realized I didn't know enough about AI hardware.
+That's when I realized I didn't know enough about AI hardware :]
 
-How big is the model you need? For the ones I use every day, like Opus and GPT, nobody outside knows: they don't publish how many parameters they have.
+How big is the model you need? For the ones I use every day, like Opus 5.5 and GPT-Astra 6, nobody knows outside of the labs: they don't publish how many parameters they have.
 
-So I'm writing a series of posts to learn it properly, and to help other people get there too. These models are open; knowing how to run them shouldn't be a niche skill.
+So I'm writing a series of posts to learn it properly, and to help other people get there too. These models are open, and knowing how to run them shouldn't be a niche skill.
 
-So my answer to the customer was that it's difficult to pick hardware, and we shouldn't start there. We can only pick it for the models we know today, and those change every few months, or weeks, and sometimes even days.
+So my answer to the customer was that it's difficult to pick hardware, for several reasons. We can only pick it for the models we know today, those change every few months, or weeks, and sometimes even days, and aiming for "frontier level" will amount to disproportionate spend in hardware.
 
-So I suggested an experimental approach: start at the top instead. First a frontier model, on data that isn't private (synthetic or de-identified cases), to see how good the answers can get. Then the largest open-weight model, running somewhere the customer accepts, to see how good they can get on hardware we control.
+So I suggested an experimental approach: start at the top, but then step down. First a frontier model, on data that isn't private (synthetic or de-identified cases), to see how good the answers can get (that will be our best case). Then the largest open-weight model, running somewhere the customer accepts, to see how good they can get on hardware we control.
 
 Then go down: smaller models, and the same models at lower precision, and see how much the quality decays. The last step before it drops below what the customer needs in terms of quality and speed will tell you what hardware to buy.
 
-To see that drop, you need a test set made of the customer's own kind of cases.
+To see that drop, we will need a test set made of the customer's own kind of cases.
 
 <Staircase title="Start at the top, step down" note="Illustrative numbers: the real ones come from the test set." />
 
@@ -40,31 +40,31 @@ Whatever model you test, three numbers decide whether it works:
 
 - **Memory:** does it fit? Measured in gigabytes of GPU memory.
 - **Speed:** is it fast enough? Measured in tokens per second, per request.
-- **Quality:** is it right often enough? Measured as a score on your own test set.
+- **Quality:** is it right often enough? Measured as a score on your own test set (commonly called an "eval").
 
 The first two you can work out on paper, from the model card. To see how, it helps to separate two things: parameters and context.
 
-Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's on the desk for this one request: your message, the files, the conversation so far.
+Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills, the conversation so far.
 
 <SchoolDesk title="What it learned, and what’s on the desk" note="Press the button: the desk changes with every request, the parameters don’t." />
 
-Memory is mostly parameters: the number of parameters × the bytes each one takes. Speed is mostly the parameters that are active: every new token reads them once from memory.
+Memory is mostly about parameters: the number of parameters × the bytes each one takes (that relates to quantization). Speed is mostly about the parameters that are active: to generate each new token, the model has to read all of them from memory once.
 
 <ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn’t" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
 
-Quality is the one you can't work out on paper.
+Now, quality... as usual, is the one you can't really work out on paper. I'll go more in depth on that and evals in another post.
 
-Now paste a 200-page PDF into the chat. The parameters don't change. The context does, and it moves all three numbers:
+Now, suppose you paste a 200-page PDF into the chat. The parameters don't change. The context does, and it moves all three numbers:
 
 - **Memory grows:** every token in the context takes space. How much depends on the model's architecture.
 - **Speed drops:** the model reads the whole PDF before it writes the first word, and every word after that looks back over it.
 - **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172).
 
-One of the things many people don't know is that picking a smaller model can mean one of two things: it has two dials. You can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same parameters and the same vocabulary, but it stores what it learned more roughly, and it needs a quarter of the memory at 4-bit.
+One of the things many people don't know is that picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same parameters and the same vocabulary, but it stores what it learned "more roughly", and it needs a quarter of the memory at 4-bit.
 
-What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit with the same memory, and there are papers on it ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). So again, whether it does that for your task is a quality question. I'm going to do a deep dive on it in a later post.
+What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit with the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). So again, whether it does that for your task is a quality question. I'm going to do a deep dive on it in a later post.
 
-Next in this series: will it fit (working out the memory for Amazon's new Ergo), quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
+Next in this series: will it fit in memory (working out the memory for Amazon's new Ergo), quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
 
 <PromptBox
   intro="✍️ One line from Luisa: what this prompt does."
