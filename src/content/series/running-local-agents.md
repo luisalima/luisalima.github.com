@@ -13,17 +13,20 @@ This series is the practical version of that argument — not "local is morally
 better," but *where local actually holds up*, where it doesn't, and how to run it
 safely when it does.
 
+<!-- DRAFT chapter list (Claude, 2026-12-02), from the sequence agreed with Luisa: she rewrites it in her voice before this page goes live. The intro above is from June and may need a pass too. -->
+
 Planned chapters:
 
-1. **Why local, honestly** — the real trade-offs: privacy and control vs.
-   capability and convenience. When the frontier model is worth it and when it
-   isn't.
-2. **Small models for narrow jobs** — the tasks a small or local model handles
-   fine, and how to route to them instead of defaulting to the biggest thing.
-3. **Local coding agents** — running a capable coding loop on your own machine,
-   what's lost and what's gained.
-4. **Sandboxing what you run** — isolating a local agent so "local" doesn't mean
-   "unguarded" (this links the secure-by-design work).
-5. **The setup** — hardware, runtimes, and a stack that doesn't fight you.
+1. **Which open-weight model to run?** Start at the top, then step down: the
+   three numbers (memory, speed, quality) that decide it.
+2. **Will it fit?** Working out the memory for a real model, Amazon's Ergo,
+   before looking at the answer.
+3. **Quantization** — the two dials: fitting one user on smaller hardware, or
+   serving many users on the same hardware.
+4. **Evals** — scoring the model *and* the harness on your own test set.
+5. **How to try them** — on a laptop, through a hosted API, or on your own
+   server, and why the inference server matters.
+6. **The harness** — which agent loops work with open models, and sandboxing
+   what you run, so "local" doesn't mean "unguarded".
 
 A roadmap, not a backlog yet. Chapters land as I write them.
