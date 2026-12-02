@@ -1,0 +1,60 @@
+---
+// Open weights, post 2: does it fit? Model × precision (+ context) against real hardware.
+// Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+import { MODELS, PRECISIONS, HARDWARE } from "@/data/open-weights";
+interface Props { title: string; start?: string; note?: string }
+const { title, start = "ergo", note } = Astro.props;
+const data = JSON.stringify({ MODELS, PRECISIONS, HARDWARE });
+---
+<figure class="ow fc" data-ow={data}>
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <p class="lab">Model</p>
+    <div class="pills" data-k="m">{MODELS.map((m) => <button type="button" data-v={m.id} aria-pressed={m.id === start ? "true" : "false"}>{m.name}</button>)}</div>
+    <p class="lab">Precision</p>
+    <div class="pills" data-k="p">{PRECISIONS.map((p, i) => <button type="button" data-v={p.id} aria-pressed={i === 0 ? "true" : "false"}>{p.label}</button>)}</div>
+    <p class="lab">Room for context: <span data-o="ctx">20</span>%</p>
+    <input type="range" min="0" max="50" step="5" value="20" aria-label="Room for context, percent" />
+    <p class="fc-need" data-o="need"></p>
+    <div class="fc-rows" data-o="rows"></div>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.fc .fc-need{margin:14px 0 6px;font-size:15px;line-height:1.5}
+figure.fc .fc-need b{color:var(--blue)}
+figure.fc .fc-row{display:grid;grid-template-columns:minmax(0,11em) 1fr 7.5em;gap:10px;align-items:center;margin-top:8px;font-size:13px}
+figure.fc .fc-track{position:relative;height:18px;background:#151b23;border-radius:3px;overflow:hidden}
+figure.fc .fc-bar{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .6s cubic-bezier(.2,.7,.2,1),background .3s}
+figure.fc .fc-ok{text-align:right;font-weight:700}
+@media (max-width:560px){figure.fc .fc-row{grid-template-columns:1fr auto}figure.fc .fc-row .fc-track{grid-column:1/-1;grid-row:2}}
+</style>
+<script>
+  const fmt = (n: number) => (n >= 100 ? Math.round(n).toLocaleString("en") : n.toFixed(n >= 10 ? 0 : 1));
+  for (const f of document.querySelectorAll<HTMLElement>("figure.fc")) {
+    const { MODELS, PRECISIONS, HARDWARE } = JSON.parse(f.dataset.ow!);
+    const out = (k: string) => f.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+    const pick = (k: string) => f.querySelector<HTMLElement>(`[data-k="${k}"] [aria-pressed="true"]`)!.dataset.v;
+    const r = f.querySelector<HTMLInputElement>("input[type=range]")!;
+    const render = () => {
+      const m = MODELS.find((x: any) => x.id === pick("m")), p = PRECISIONS.find((x: any) => x.id === pick("p"));
+      const ctx = +r.value; out("ctx").textContent = String(ctx);
+      const w = m.total * p.bytes, need = w * (1 + ctx / 100);
+      out("need").innerHTML = `${fmt(m.total)}B × ${p.bytes} bytes = ${fmt(w)} GB of weights, + ${ctx}% = <b>${fmt(need)} GB</b> needed`;
+      out("rows").innerHTML = HARDWARE.map((h: any) => {
+        const ok = need <= h.gb, pct = Math.min(100, (need / h.gb) * 100);
+        return `<div class="fc-row"><span>${h.name} · ${h.gb.toLocaleString("en")} GB</span>` +
+          `<span class="fc-track"><span class="fc-bar" style="width:${pct}%;background:var(--${ok ? "green" : "red"})"></span></span>` +
+          `<span class="fc-ok" style="color:var(--${ok ? "green" : "red"})">${ok ? "fits" : fmt(need - h.gb) + " GB short"}</span></div>`;
+      }).join("");
+    };
+    for (const g of f.querySelectorAll<HTMLElement>(".pills")) g.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest("button"); if (!b) return;
+      for (const x of g.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+      render();
+    });
+    r.addEventListener("input", render);
+    render();
+  }
+</script>

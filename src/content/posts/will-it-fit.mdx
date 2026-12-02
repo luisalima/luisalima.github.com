@@ -1,0 +1,62 @@
+---
+title: "Working title: will it fit? Sizing an open-weight model from first principles"
+pubDatetime: 2026-12-04T18:00:00.000Z
+description: "Working description: Amazon's Ergo has 1.1 trillion parameters. Work out how much memory it needs before you look, then check against the real files."
+kind: note
+draft: true
+tags: ["open-weights", "local-models", "ai-fundamentals"]
+---
+
+import GuessNumber from "@/components/GuessNumber.astro";
+import FitChart from "@/components/FitChart.astro";
+import KvCalc from "@/components/KvCalc.astro";
+import LearnWithAgent from "@/components/LearnWithAgent.astro";
+
+{/* SCAFFOLD (Claude, 2026-12-02). Open-weight models, part 2. Hook: Amazon released Ergo on 1 Dec 2026 (re:Invent).
+Format: guess, then the working, then the real file. ✍️ = your words; facts under each prompt are checked, delete them as you write.
+VERIFY before publishing: Ergo's file sizes on the model card itself (https://huggingface.co/Amazon-FMR/Ergo); so far checked via press coverage only.
+Customer work: anonymous. */}
+
+✍️ **Opening.** Amazon released Ergo yesterday (1 Dec, re:Invent): open weights, 1.1 trillion parameters, 55 billion active per token. Before anyone downloads it: how much memory does it need? Invite the reader to guess.
+
+<GuessNumber
+  id="ergo-16"
+  question="Ergo has 1.1 trillion parameters. How big is it at 16-bit, the precision it was trained in?"
+  unit="GB"
+  working={[
+    { text: "Parameters", value: "1,100 billion" },
+    { text: "16-bit = 2 bytes each", value: "× 2" },
+  ]}
+  answer="≈ 2,200 GB"
+  check="The real BF16 download on Hugging Face: <b>2.22 TB</b>. The formula holds."
+/>
+
+✍️ **The formula, in your words.** Facts: memory ≈ parameters × bytes per parameter. Lowering the bytes is quantization: 8-bit = 1 byte, 4-bit = half a byte. Quality cost: 8-bit almost identical, 4-bit a small loss that you measure (that's the quantization post).
+
+<GuessNumber
+  id="ergo-4"
+  question="Same model at 4-bit (MXFP4). How big now?"
+  unit="GB"
+  working={[
+    { text: "Parameters", value: "1,100 billion" },
+    { text: "4-bit = half a byte each", value: "× 0.5" },
+  ]}
+  answer="≈ 550 GB"
+  check="The real MXFP4 download: <b>626 GB</b>, 14% more. Why? MXFP4 stores one shared scale for every 32 numbers, so it's 4.25 bits, not 4: that's 584 GB. ✍️ the rest (check the model card: which parts stay at higher precision)."
+/>
+
+✍️ **Why the gap matters.** The estimate is a floor, not the answer. Facts: MX formats (MXFP4) use 4-bit values plus an 8-bit scale per block of 32 → 4.25 bits. Some layers are usually kept at higher precision (TODO: confirm for Ergo on the model card).
+
+✍️ **Then the context.** The model also needs memory for what it's reading: the KV cache. Long inputs (logs, codebases) and many users at once make it grow. Build the formula with the reader. Facts: per token = 2 × layers × KV heads × head dimension × bytes. Llama 3.1 70B: 2 × 80 × 8 × 128 × 2 = 327,680 bytes ≈ 0.33 MB per token; 128k tokens ≈ 43 GB, a third of its 140 GB of 16-bit weights, for one request.
+
+<KvCalc title="The KV cache, for one real model (Llama 3.1 70B)" note="Config from <a href='https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct/blob/main/config.json'>config.json</a>. Some models shrink this a lot (sliding-window layers, DeepSeek's latent attention), so read the config before you use the formula." />
+
+✍️ **Put it together.** Does Ergo fit, and on what? Facts: at 4-bit with 20% for context ≈ 660 GB: more than 8 × H100 (640 GB), fits on 8 × H200 (1,128 GB). gpt-oss-120b at 4-bit fits one H100 (OpenAI designed it for that); gpt-oss-20b fits a 24 GB card.
+
+<FitChart title="Will it fit? Pick a model and a precision" note="Weights = parameters × bytes. Hardware memory from vendor spec sheets. Leave a few GB for the runtime too." />
+
+✍️ **Closing.** What this means for the customer case (anonymous), and the next post: quantization, and how to try several quantized versions of one model and measure what you lose.
+
+<LearnWithAgent skill="will-it-fit" ask="will this model fit on my machine?" />
+
+{/* FOOTER: sources (Ergo model card, press coverage, NVIDIA/Apple spec sheets, Llama config) + "numbers checked on <date>". */}

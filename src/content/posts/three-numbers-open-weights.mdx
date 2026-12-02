@@ -1,0 +1,37 @@
+---
+title: "Working title: three numbers decide which open-weight model you can run"
+pubDatetime: 2026-12-03T18:00:00.000Z
+description: "Working description: memory, speed and quality. Two you can work out on paper from the model card; the third only your own test set can give you."
+kind: note
+draft: true
+tags: ["open-weights", "local-models", "ai-fundamentals"]
+---
+
+import ThreeNumbers from "@/components/ThreeNumbers.astro";
+import LearnWithAgent from "@/components/LearnWithAgent.astro";
+
+{/* SCAFFOLD (Claude, 2026-12-02). Open-weight models, part 1 of a sequence:
+1 three numbers · 2 will it fit? · 3 quantization (try several quantized versions, measure the loss) · 4 evals (your own test set) · 5 how to try them (laptop, Hetzner/OpenRouter/Bedrock, own server) · later: architectures, speed, families.
+Format: first principles. The reader builds the reasoning; the figure shows the working, not just the answer.
+✍️ = your words. Facts under each prompt are checked (sources in src/data/open-weights.ts); delete them as you write.
+Customer work: anonymous. Don't name the customer, their sector only if you want ("a customer in healthcare" is your call).
+Series: fits the staged `running-local-agents` series (or a new one); decide before publishing, then add `series:` + `seriesOrder:`. */}
+
+✍️ **Opening scene.** A customer wants to run models inside their own network, and asks which open-weight model to pick. One concrete moment from that conversation (anonymous).
+
+✍️ **The three numbers.** Facts: memory (does it fit? GB of GPU memory), speed (is it fast enough? tokens per second, per request), quality (is it right often enough? a score on your own test set).
+
+✍️ **Build the first two yourself.** Lead the reader through the arithmetic before the figure. Facts:
+- Memory ≈ total parameters × bytes per parameter (16-bit = 2, 8-bit = 1, 4-bit = 0.5), plus room for context.
+- Speed, for one request: every new token reads the *active* parameters from memory once. So the ceiling is memory bandwidth ÷ (active parameters × bytes). An H100 moves 3,350 GB/s.
+- Worked example: gpt-oss-120b has 117B parameters, 5.1B active. At 4-bit: ~59 GB of weights (fits one 80 GB H100), and each token reads ~2.6 GB, so at most ~1,300 tokens/s on paper. Real servers get far less; the ceiling is for reasoning, not a promise.
+
+<ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn't" note="Ceilings, not benchmarks: real throughput is lower. Parameter counts from each model card; bandwidth from vendor spec sheets. Sources in the post's data file." />
+
+✍️ **The one you can't compute.** Quality isn't on any model card; leaderboards measure someone else's tasks. Why you measure it on your own cases (one example from the customer work, anonymous).
+
+✍️ **So: quality first.** Your slide's line, in your words: memory and speed follow from the model you pick. Point to the next post (will it fit?) and the evals post.
+
+<LearnWithAgent skill="three-numbers" ask="which open-weight model should I try for my use case?" />
+
+{/* FOOTER: sources + "numbers checked on <date>". */}

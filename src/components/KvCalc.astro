@@ -1,0 +1,40 @@
+---
+// Open weights, post 2: the KV cache from first principles, on one real config (Llama 3.1 70B).
+// Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+import { KV_EXAMPLE, kvBytesPerToken } from "@/data/open-weights";
+interface Props { title: string; note?: string }
+const { title, note } = Astro.props;
+const k = KV_EXAMPLE, per = kvBytesPerToken(k);
+const data = JSON.stringify({ per, weights16: 70 * 2 });
+---
+<figure class="ow kv" data-ow={data}>
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <p class="work">Each token the model reads leaves a key and a value in every layer:<br>
+      <b>2</b> (key, value) × <b>{k.layers}</b> layers × <b>{k.kvHeads}</b> KV heads × <b>{k.headDim}</b> numbers × <b>2</b> bytes = <b>{per.toLocaleString("en")} bytes</b> ≈ {(per / 1e6).toFixed(2)} MB per token.</p>
+    <p class="lab" style="margin-top:16px">Tokens in the context: <span data-o="t"></span></p>
+    <input type="range" data-r="t" min="0" max="7" step="1" value="4" aria-label="Tokens in the context" />
+    <p class="lab" style="margin-top:12px">Requests at the same time: <span data-o="n"></span></p>
+    <input type="range" data-r="n" min="1" max="16" step="1" value="1" aria-label="Requests at the same time" />
+    <p class="big" style="margin-top:14px" data-o="gb"></p>
+    <p class="work" data-o="cmp"></p>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<script>
+  const STEPS = [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
+  for (const f of document.querySelectorAll<HTMLElement>("figure.kv")) {
+    const { per, weights16 } = JSON.parse(f.dataset.ow!);
+    const out = (k: string) => f.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+    const t = f.querySelector<HTMLInputElement>('[data-r="t"]')!, n = f.querySelector<HTMLInputElement>('[data-r="n"]')!;
+    const render = () => {
+      const tok = STEPS[+t.value], req = +n.value, gb = (per * tok * req) / 1e9;
+      out("t").textContent = `${(tok / 1024).toLocaleString("en")}k`;
+      out("n").textContent = String(req);
+      out("gb").textContent = `${gb >= 10 ? gb.toFixed(0) : gb.toFixed(1)} GB of KV cache`;
+      out("cmp").innerHTML = `The 16-bit weights are ${weights16} GB. This adds <b>${Math.round((gb / weights16) * 100)}%</b> on top.`;
+    };
+    t.addEventListener("input", render); n.addEventListener("input", render); render();
+  }
+</script>

@@ -1,0 +1,62 @@
+---
+// Open weights, post 1: pick a model and a precision; memory and speed follow on paper, quality doesn't.
+// The words in the figure (labels, the working) are DRAFTS for Luisa to reword.
+import "@/styles/ow.css";
+import { MODELS, PRECISIONS, HARDWARE } from "@/data/open-weights";
+interface Props { title: string; note?: string }
+const { title, note } = Astro.props;
+const data = JSON.stringify({ MODELS, PRECISIONS, HARDWARE });
+---
+<figure class="ow tn" data-ow={data}>
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <p class="lab">Model</p>
+    <div class="pills" data-k="m">{MODELS.map((m, i) => <button type="button" data-v={m.id} aria-pressed={i === 2 ? "true" : "false"}>{m.name}</button>)}</div>
+    <p class="lab">Precision</p>
+    <div class="pills" data-k="p">{PRECISIONS.map((p, i) => <button type="button" data-v={p.id} aria-pressed={i === 2 ? "true" : "false"}>{p.label}</button>)}</div>
+    <div class="tn-cards">
+      <div class="tn-c"><p class="lab">Memory</p><p class="big" data-o="gb"></p><p class="work" data-o="gbw"></p></div>
+      <div class="tn-c"><p class="lab">Speed</p><p class="big" data-o="tps"></p><p class="work" data-o="tpsw"></p></div>
+      <div class="tn-c tn-q"><p class="lab">Quality</p><p class="big">?</p><p class="work">Not on any model card. Only your own test set can fill this one in.</p></div>
+    </div>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.tn .tn-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+figure.tn .tn-c{border-top:2px solid var(--blue);padding-top:10px;min-width:0}
+figure.tn .tn-q{border-top-color:var(--ochre)}
+figure.tn .tn-q .big{color:var(--ochre)}
+figure.tn .work{margin-top:6px}
+@media (max-width:640px){figure.tn .tn-cards{grid-template-columns:1fr}}
+</style>
+<script>
+  const fmt = (n: number) => (n >= 100 ? Math.round(n).toLocaleString("en") : n >= 10 ? n.toFixed(0) : n.toFixed(1));
+  for (const f of document.querySelectorAll<HTMLElement>("figure.tn")) {
+    const { MODELS, PRECISIONS, HARDWARE } = JSON.parse(f.dataset.ow!);
+    const out = (k: string) => f.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+    const pick = (k: string) => f.querySelector<HTMLElement>(`[data-k="${k}"] [aria-pressed="true"]`)!.dataset.v;
+    const render = () => {
+      const m = MODELS.find((x: any) => x.id === pick("m")), p = PRECISIONS.find((x: any) => x.id === pick("p"));
+      const w = m.total * p.bytes, need = w * 1.2;
+      const hw = HARDWARE.find((h: any) => h.gb >= need);
+      out("gb").textContent = `${fmt(w)} GB`;
+      out("gbw").innerHTML = `<b>${fmt(m.total)}B</b> parameters × <b>${p.bytes}</b> bytes = ${fmt(w)} GB of weights. Add ~20% for context: about ${fmt(need)} GB.<br>` +
+        (hw ? `Smallest setup here that fits: <b>${hw.name}</b> (${hw.gb} GB).` : `Doesn't fit on any setup in this list.`);
+      const perWord = m.active * p.bytes;
+      if (hw) {
+        out("tps").textContent = `≤ ${fmt(hw.bw / perWord)} tok/s`;
+        out("tpsw").innerHTML = `Each word reads the <b>${fmt(m.active)}B</b> active parameters once: ${fmt(perWord)} GB. ${hw.name} moves <b>${hw.bw.toLocaleString("en")} GB/s</b>, so at most ${fmt(hw.bw / perWord)} words a second for one request. Real servers get less.`;
+      } else {
+        out("tps").textContent = "–";
+        out("tpsw").textContent = "No speed until it fits.";
+      }
+    };
+    for (const g of f.querySelectorAll<HTMLElement>(".pills")) g.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest("button"); if (!b) return;
+      for (const x of g.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+      render();
+    });
+    render();
+  }
+</script>

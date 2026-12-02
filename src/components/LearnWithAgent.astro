@@ -1,0 +1,21 @@
+---
+// End-of-post box: a small skill the reader installs so their own agent tutors them on the topic.
+// The intro line is a DRAFT for Luisa (or pass her words in `intro`).
+interface Props { skill: string; ask: string; intro?: string }
+const { skill, ask, intro = "✍️ One line: what this skill teaches, and that your agent asks before it tells." } = Astro.props;
+const url = `/skills/${skill}/SKILL.md`;
+const cmd = `mkdir -p ~/.claude/skills/${skill} && curl -fsSL https://luisalima.com${url} -o ~/.claude/skills/${skill}/SKILL.md`;
+---
+<aside class="lwa">
+  <p class="lwa-l">Learn it with your agent</p>
+  <p class="lwa-i">{intro}</p>
+  <pre><code>{cmd}</code></pre>
+  <p class="lwa-f">Read it first: <a href={url}>{skill}/SKILL.md</a>. Then ask your agent "{ask}" and let it quiz you.</p>
+</aside>
+<style>
+.lwa{margin:40px 0 8px;padding:18px 20px;border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:8px}
+.lwa-l{font-family:"Google Sans Code",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:0 0 6px}
+.lwa-i{margin:0 0 10px}
+.lwa pre{margin:0 0 10px;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+.lwa-f{font-size:14px;margin:0}
+</style>

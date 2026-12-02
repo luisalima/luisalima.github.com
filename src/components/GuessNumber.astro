@@ -1,0 +1,51 @@
+---
+// Guess a number, then reveal the working and the real-world check. First-principles format:
+// the reader commits to an estimate before seeing the arithmetic. Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+interface Step { text: string; value?: string }
+interface Props { id: string; question: string; unit: string; working: Step[]; answer: string; check?: string; note?: string }
+const { id, question, unit, working, answer, check, note } = Astro.props;
+---
+<figure class="ow gn" id={id}>
+  <div class="stage">
+    <p class="gn-q">{question}</p>
+    <div class="gn-in">
+      <label>Your guess <input type="number" min="0" step="any" inputmode="decimal" /> {unit}</label>
+      <button type="button" class="btn">Show the working</button>
+    </div>
+    <ol class="gn-w" hidden>
+      {working.map((s) => <li><span set:html={s.text} />{s.value && <b set:html={s.value} />}</li>)}
+      <li class="gn-a"><span>Answer</span><b set:html={answer} /></li>
+    </ol>
+    <p class="gn-you" hidden></p>
+    {check && <p class="gn-c" hidden set:html={check} />}
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.gn .gn-q{font-size:19px;font-weight:700;line-height:1.35;margin:0 0 14px}
+figure.gn .gn-in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px}
+figure.gn .gn-w{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
+figure.gn .gn-w li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}
+figure.gn .gn-w li.on{opacity:1;transform:none}
+figure.gn .gn-w li span{color:var(--ink)}
+figure.gn .gn-w li b{white-space:nowrap;color:var(--ink)}
+figure.gn .gn-w li.gn-a b{color:var(--blue);font-size:20px}
+figure.gn .gn-you{margin-top:10px;font-size:13px;color:var(--muted)}
+figure.gn .gn-c{margin-top:14px;padding:12px 14px;border-left:3px solid var(--ochre);background:#151b23;font-size:14px;line-height:1.55}
+</style>
+<script>
+  for (const f of document.querySelectorAll<HTMLElement>("figure.gn")) {
+    const inp = f.querySelector("input")!, b = f.querySelector("button")!, w = f.querySelector<HTMLElement>(".gn-w")!;
+    const you = f.querySelector<HTMLElement>(".gn-you")!, c = f.querySelector<HTMLElement>(".gn-c");
+    b.addEventListener("click", () => {
+      b.disabled = true; inp.disabled = true; w.hidden = false;
+      const lis = [...w.querySelectorAll("li")];
+      lis.forEach((li, i) => setTimeout(() => li.classList.add("on"), 150 + i * 400));
+      setTimeout(() => {
+        if (inp.value) { you.hidden = false; you.textContent = `You guessed ${inp.value}.`; }
+        if (c) c.hidden = false;
+      }, 150 + lis.length * 400);
+    });
+  }
+</script>
