@@ -1,0 +1,74 @@
+---
+// Open weights, post 1: how the three numbers relate. Click a lever, see which numbers it moves and how.
+// Words are DRAFTS for Luisa.
+import "@/styles/ow.css";
+interface Props { title: string; note?: string }
+const { title, note } = Astro.props;
+const LEVERS = [
+  { id: "params", name: "Parameters", sub: "how big the model is", fx: { memory: "Every parameter has to sit in memory.", quality: "More room for what it learned." } },
+  { id: "active", name: "Active parameters", sub: "used per token", fx: { speed: "Each new token reads all of them once." } },
+  { id: "precision", name: "Precision", sub: "16-bit, 8-bit, 4-bit", fx: { memory: "Fewer bytes per parameter.", speed: "Fewer bytes to read per token.", quality: "A little rounding, which you measure." } },
+  { id: "context", name: "Context", sub: "what you paste in", fx: { memory: "Every token takes space.", speed: "More to read before the first word, and slower words after.", quality: "Either way: helps if the answer is there, hurts if it's buried." } },
+  { id: "hardware", name: "Hardware", sub: "GB and GB/s", fx: { memory: "How much fits.", speed: "How fast it can read." } },
+  { id: "tests", name: "Your test set", sub: "the eval", fx: { quality: "The only way to get this number." } },
+];
+const NUMS = [
+  { id: "memory", name: "Memory", unit: "GB" },
+  { id: "speed", name: "Speed", unit: "tok/s" },
+  { id: "quality", name: "Quality", unit: "%" },
+];
+const data = JSON.stringify(LEVERS);
+---
+<figure class="ow lv" data-ow={data}>
+  <p class="ow-t">{title}</p>
+  <div class="stage">
+    <div class="lv-grid">
+      <div>
+        <p class="lab">Levers</p>
+        <div class="lv-levers">{LEVERS.map((l) => <button type="button" data-v={l.id} aria-pressed={l.id === "precision" ? "true" : "false"}><b>{l.name}</b><small>{l.sub}</small></button>)}</div>
+      </div>
+      <div>
+        <p class="lab">The three numbers</p>
+        <div class="lv-nums">{NUMS.map((n) => <div class="lv-n" data-n={n.id}><p class="lv-h"><span>{n.name}</span><span class="lv-u">{n.unit}</span></p><p class="lv-fx"></p></div>)}</div>
+      </div>
+    </div>
+  </div>
+  {note && <figcaption class="ow-n" set:html={note} />}
+</figure>
+<style is:global>
+figure.lv .lv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}
+figure.lv .lv-levers{display:flex;flex-direction:column;gap:6px}
+figure.lv .lv-levers button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:transparent;color:var(--ink);border:1px solid #33404f;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+figure.lv .lv-levers button small{color:var(--muted);font-size:11.5px}
+figure.lv .lv-levers button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+figure.lv .lv-levers button[aria-pressed="true"] small{color:#4a5563}
+figure.lv .lv-nums{display:flex;flex-direction:column;gap:8px}
+figure.lv .lv-n{border:1px solid var(--line);border-left:3px solid #2a3340;border-radius:6px;padding:10px 12px;opacity:.4;transition:opacity .3s,border-color .3s}
+figure.lv .lv-n.on{opacity:1;border-left-color:var(--blue)}
+figure.lv .lv-n[data-n="quality"].on{border-left-color:var(--ochre)}
+figure.lv .lv-h{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+figure.lv .lv-u{color:var(--muted);font-weight:400;font-size:13px}
+figure.lv .lv-fx{margin-top:4px!important;font-size:13.5px;line-height:1.45;color:var(--muted)!important;min-height:1.45em}
+figure.lv .lv-n.on .lv-fx{color:var(--ink)!important}
+@media (max-width:560px){figure.lv .lv-grid{grid-template-columns:1fr}figure.lv .lv-levers{flex-direction:row;flex-wrap:wrap}figure.lv .lv-levers button small{display:none}}
+</style>
+<script>
+  for (const f of document.querySelectorAll<HTMLElement>("figure.lv")) {
+    const L = JSON.parse(f.dataset.ow!);
+    const render = () => {
+      const id = f.querySelector<HTMLElement>('.lv-levers [aria-pressed="true"]')!.dataset.v;
+      const fx = L.find((l: any) => l.id === id).fx;
+      for (const n of f.querySelectorAll<HTMLElement>(".lv-n")) {
+        const t = fx[n.dataset.n!];
+        n.classList.toggle("on", !!t);
+        n.querySelector(".lv-fx")!.textContent = t || "Doesn't move.";
+      }
+    };
+    f.querySelector(".lv-levers")!.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest("button"); if (!b) return;
+      for (const x of f.querySelectorAll(".lv-levers button")) x.setAttribute("aria-pressed", String(x === b));
+      render();
+    });
+    render();
+  }
+</script>
