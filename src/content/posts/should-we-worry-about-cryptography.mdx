@@ -1,0 +1,115 @@
+---
+title: "From 'if RSA-2048 fell' to 'should we worry about cryptography?' A calm series, part 1"
+pubDatetime: 2026-12-03T15:30:00.000Z
+description: "I started writing a calm post about the rumour that an AI lab had broken RSA-2048, and things moved so fast that I had to rewrite everything after this week's news: what Anthropic found, why the US says hurry... and yes, it's still calm."
+kind: note
+draft: false
+tags: ["security", "cryptography", "ai-security"]
+---
+import CalmCrypto from "@/components/CalmCrypto.astro";
+
+On 30 November I started writing a calm post about the rumour that an AI lab had broken RSA-2048. To be honest, I was super concerned at first. Then I thought: let me think about what this means in practice, and write something that explains what is worth worrying about and what is not.
+
+Then, before I published it, this happened:
+
+- **26–29 Nov:** a post on X claims an unnamed frontier AI lab broke RSA-2048. Elon Musk replies that he's heard the same. 
+- **30 Nov:** Anthropic publishes four papers on lattice cryptography, the maths behind the new post-quantum standards, found by "an internal research Claude model". RSA isn't in them. The same day, a group of 21 independent cryptographers says the attack is far from practical, and that everyone should keep moving to post-quantum (the same kind of algorithms Anthropic's papers are about).
+- **2 Dec:** the US government (the White House cyber office, NSA and CISA) says the advances "do not present an immediate and widespread threat", but urges organisations to move faster. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle back it the same day.
+
+So I rewrote it. This is the updated version, and it's still meant to be calm ;)
+
+## Is it real?
+
+**Short answer:** nobody has shown any proof that the algorithms that keep the internet private are broken in practice. But most people don't know that we've known for over thirty years that a big enough quantum computer would break some of them one day. That's why the world pays so much attention to new results in maths research, and why it's already switching to new algorithms that quantum computers can't break. This week's results are about those new algorithms, and that's why they matter for everyone.
+
+## How the locks work
+
+For those of you who don't work in security and feel they don't know enough about cryptography to understand this news, let me give you a short intro to how this works.
+
+Think of the algorithms that protect the internet as locks. You want to lock information up so that only the intended recipient can read it. The internet makes that harder, because everything happens remotely: you're talking to people and websites you've never met in real life. You can't hand them a briefcase handcuffed to a courier's wrist, like the ones you see in the movies. You need a way to agree on a key over the network before you can start locking your information. And because it isn't a physical key, just a very long number, it has to stay secret: anyone who sees it can open the lock.
+
+So here's the trick that solves that problem. Imagine you send open padlocks to anyone who asks. They put their key in a box, snap the padlock shut and send the box back. That means only you can open it, right? In RSA, the open padlock is a huge number you made by multiplying two primes. That one is public. What opens the box is knowing those two primes. So anyone can see the padlock, but to open it they'd have to find the primes. And that's a difficult problem, much more difficult than multiplying them.
+
+So, the locks the internet uses to agree on that key are based on these kinds of maths operations, the ones that are very fast in one direction and very slow in the other. The easiest example is the one already mentioned, RSA, which is based on factoring. Even on paper, multiplying two primes is fast. You can do it. But taking the result and splitting it back into the two primes that made it is extremely slow, because we don't have a good method or algorithm for it.
+
+<CalmCrypto part="easy" title="Multiplying takes a second. Going back takes forever." note="The counts are for the simplest method: trying every prime up to the square root. Cleverer methods are much faster, which is how a 250-digit RSA number was factored in 2020. None of them comes close for 617 digits. The universe is about 4 × 10¹⁷ seconds old." />
+
+And nobody has proven that a good method can't exist. RSA is still safe because decades of cryptographers and mathematicians haven't found one. That's why, when there were rumours that an AI had found a better method, people became quite concerned.
+
+Ok, so RSA and these kinds of "open padlock" algorithms are used to exchange the keys. Once both sides have that key, they switch to a different kind of lock for the data itself. They use the public padlock to agree on the key, and then they use that key for something called symmetric encryption. It's called "symmetric", because the same key locks and unlocks. It's much faster, and it works by scrambling the information with the key rather than by a one-way maths problem. And to be fair, quantum computers barely dent it, so there's no big threat from quantum computers to these kinds of algorithms. So the weak point of this whole process isn't the lock on the data. It's the moment you agree on the key.
+
+Then you might think: if most internet traffic is protected by another type of algorithm, why are we worrying about all of this? Here's the part that worries us. Someone can record your encrypted traffic today and simply keep it until one day they can break the key agreement process. If they break it, they recover the key, and with it, everything they recorded. This is called "harvest now, decrypt later". And this is why the switch to new algorithms has to start years before anyone has a computer powerful enough to break them.
+
+<CalmCrypto part="chain" title="Break the first link, and every recording opens." note="Every connection first agrees on a key with an open padlock (RSA, elliptic curves, or now ML-KEM), then locks the data with that key (AES). A recording made today can be opened the day the first step breaks." />
+
+## Show me the money! No, show me the primes
+
+While everyone is talking about this, many people don't know that a real break is one of the easiest things in the world to prove, at least for RSA.
+
+In 1991, RSA Laboratories published an open padlock for the whole world to try: a 617-digit number, the size of an RSA-2048 key. The two primes you need to multiply to get that number, the secret key, have never been found. So anyone who can break RSA only has to post those two numbers, and anyone in the world can multiply them on a laptop in under a second and see if the result matches. No trust needed, no insider sources, no screenshots: anyone can check that it's true.
+
+So here's my simple rule for navigating the news and all the fear-mongering right now:
+
+- **If someone shows us the factors**, at least for RSA, it's real. And yes, it's indeed a big deal, because many of the algorithms on the internet still use it.
+- **If someone says "people are saying"** and passes on rumours, it's not proof, however famous they are (and however many retweets they get).
+
+Of course, this rule works for RSA. For attacks that are too costly to run, like this week's, which would need more operations than there are atoms in the universe, the check is different. Other experts need to review the maths, and in this case a computer can also check the main proofs, step by step, using tools that exist today. One of them is [Lean](https://lean-lang.org): a language for writing maths proofs that a computer checks line by line. Think of it as the strictest examiner in the world. It checks every step of your working, but if you copied the question down wrong, it will give full marks to a perfect answer to the wrong question. So experts still have to check that the questions say what the paper claims. That's a few pages instead of hundreds. Anthropic published [its proofs in Lean](https://github.com/anthropics/formal-math/tree/main/lattices). And I wonder whether AI could help with that last step too: reading the Lean statements back in plain language and flagging where they don't match the paper. But I digress, let's go back to the encryption algorithms.
+
+## What Anthropic actually found
+
+Remember that we've known for a long while now that it would be much faster to "break" RSA once we had quantum computers. That's why we started working on new public-key algorithms (the algorithms for the key exchange, where the padlocks are public), and in particular on algorithms that would stay safe even once big quantum computers exist. The US standards body, NIST, ran a competition for them from 2016, and the first standards came out in 2024. One of these categories of algorithms is called "structured lattices", and, just like RSA, it's based on maths.
+
+But there's a lot more to keeping secrets safe than the type of lock we're using. A lock isn't simply "safe" or "broken" in cryptography, just like in the real world: if a thief wants to rob a bank but it takes him one week to break the lock, he will very likely be caught before he gets to the money.
+
+In cryptography, we measure how safe a lock is by the number of computer operations the best known attack needs, and a lock is considered safe when that price is far beyond what any computer could ever do. If you want to imagine that number, think of a number with 39 digits like
+
+<span class="break-all">340282366920938463463374607431768211456</span>
+
+For the post-quantum locks based on structured lattices, before this week, the best known attacks, even with a quantum computer, already cost wayyyy too much, so they were (and still are) considered safe.
+
+So, what does Anthropic's result mean? Anthropic's new attack costs *more* than the old attacks, a lot more: for the smallest standard lock, more than 2^1000 operations. That's roughly a 1 followed by 301 zeros... I'm not going to show you what it looks like here because it would occupy a lot of space. :)
+
+The estimated number of atoms in the universe is a 1 followed by about 80 zeros. That means nobody would ever use this attack in practice.
+
+What's new is how the price of breaking the lock grows. Imagine making the lock bigger, step by step (in practice, that means making digital keys larger):
+
+- with the old known attacks, the price explodes as the lock grows;
+- with the new attack discovered by Anthropic, the price grows much more slowly with the size of the lock.
+
+<CalmCrypto part="race" title="The new attack is slower today. It just grows more slowly." note="The shape is illustrative, not to scale. Two numbers are real: the safety line (a number with 39 digits, about 2¹²⁸ operations) and the new attack&#39;s price on today&#39;s smallest standard lock, more than 2¹⁰⁰⁰ operations, a number with 302 digits (<a href=&quot;https://cirg.org/statements/1/&quot;>Cryptography Incident Review Group</a>, 30 Nov 2026)." />
+
+And in cryptography, that makes people uneasy. Think about a race. Before this week, the lock was like a faster runner, with a head start the size of a galaxy, so its lead only grew. Now we know of an attacker who, in theory, runs faster than the lock itself. It just happens to start a galaxy behind. So, if someone finds a shortcut (or a wormhole) that cuts that lead, we can't simply say "just make the lock bigger" the way we used to. And we don't know whether there's another attack still to be discovered.
+
+This attack might be the first step towards that shortcut: it's the first crack that uses the lock's own design (the structure in "structured lattices"). A small crack in the wall doesn't bring it down, but it might tell you where the wall is weak and where to start tearing it down.
+
+You might think: ok, but attacks like this are super hard, and it took a big AI lab to find this one. But knowledge doesn't move linearly: this one was found by an AI model, and researchers build on the results of others (and now they have AI to help). Plus, there's an old saying among cryptographers: "attacks always get better; they never get worse."
+
+Now you're thinking: this was supposed to be a calming article, Luisa. Ok. Remember that it still takes more operations than the number of atoms in the universe to break these locks.
+
+And the standards already grow in a different direction from the one the attack exploits: to get stronger, they add more pieces (more locks of the same kind) instead of making each piece bigger. For the other kind of lattices, the unstructured ones, Anthropic found no new attack at all, and its other results made cryptographers more confident in them.
+
+On top of that, many systems already use two different types of locks at once, an older one and a new post-quantum one, so an attacker has to break both. Just like in the movies, when the robber needs to pick tons of locks before getting to the safe.
+
+## Why hurry?
+
+So why, then, did the most powerful tech companies in the world and the NSA just tell everyone to hurry?
+
+If Anthropic and the other big labs are doing this research, we should expect results like this to come more often. The US government's statement says as much: American companies "have disclosed discoveries that impact the security of some cryptography currently in use."
+
+And three things make waiting the riskier choice:
+
+- **The old locks are the weak ones.** RSA and its cousins fall to a much smaller quantum computer than the new locks do, even after this week. Every year we stay on them is a year more of that risk.
+- **Changing locks takes years.** Big organisations need years to find every place they use RSA and replace it. If you start when the threat arrives, you're too late.
+- **Harvest now, decrypt later.** Remember the recording from earlier: anything sent with the old locks today can be read the day they break. Secrets that must stay secret for ten years are already at risk from a break ten years from now.
+
+The independent cryptographers who reviewed Anthropic's results said it plainly: delaying the move "would prolong reliance on existing systems that can be broken with far fewer quantum resources than this new attack requires." So the advice isn't "lattices are broken, panic". It's "the old locks are weaker, move off them sooner, and be ready to change locks again."
+
+So what does this mean for your bank account, your WhatsApp and your Bitcoin? That's Part 2. And what if you run systems for a company, which keys should you worry about first and how do you start approaching all this? That's Part 3. See you there :)
+
+## Sources
+
+- [Cryptography Incident Review Group: Initial Assessment of Anthropic's Findings on Lattice Cryptography](https://cirg.org/statements/1/) (30 Nov 2026)
+- [Anthropic's papers and Lean proofs](https://github.com/anthropics/formal-math/tree/main/lattices)
+- [ONCD, NSA and CISA: joint statement on recent advances in cryptographic and cybersecurity capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) (2 Dec 2026)
+- [Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle](https://openai.com/index/joint-statement-post-quantum-cryptography/) (2 Dec 2026)
+- [Lean](https://lean-lang.org)
