@@ -32,7 +32,7 @@ So here's the trick that solves that problem. Imagine you send open padlocks to 
 
 So, the locks the internet uses to agree on that key are based on these kinds of maths operations, the ones that are very fast in one direction and very slow in the other. The easiest example is the one already mentioned, RSA, which is based on factoring. Even on paper, multiplying two primes is fast. You can do it. But taking the result and splitting it back into the two primes that made it is extremely slow, because we don't have a good method or algorithm for it.
 
-<CalmCrypto part="easy" title="Multiplying takes a second. Going back takes forever." note="The counts are for the simplest method: trying every prime up to the square root. Cleverer methods are much faster, which is how a 250-digit RSA number was factored in 2020. None of them comes close for 617 digits. The universe is about 4 × 10¹⁷ seconds old." />
+<CalmCrypto part="easy" title="Multiplying takes one second, but going back takes longer than the age of the universe" note="The counts are for the simplest method: trying every prime up to the square root. Cleverer methods are much faster, which is how a 250-digit RSA number was factored in 2020. None of them comes close for 617 digits. The universe is about 4 × 10¹⁷ seconds old." />
 
 And nobody has proven that a good method can't exist. RSA is still safe because decades of cryptographers and mathematicians haven't found one. That's why, when there were rumours that an AI had found a better method, people became quite concerned.
 
@@ -40,7 +40,7 @@ Ok, so RSA and these kinds of "open padlock" algorithms are used to exchange the
 
 Then you might think: if most internet traffic is protected by another type of algorithm, why are we worrying about all of this? Here's the part that worries us. Someone can record your encrypted traffic today and simply keep it until one day they can break the key agreement process. If they break it, they recover the key, and with it, everything they recorded. This is called "harvest now, decrypt later". And this is why the switch to new algorithms has to start years before anyone has a computer powerful enough to break them.
 
-<CalmCrypto part="chain" title="Break the first link, and every recording opens." note="Every connection first agrees on a key with an open padlock (RSA, elliptic curves, or now ML-KEM), then locks the data with that key (AES). A recording made today can be opened the day the first step breaks." />
+<CalmCrypto part="chain" title="Break the first padlock, and every recording will open" note="Every connection first agrees on a key with an open padlock (RSA, elliptic curves, or now ML-KEM), then locks the data with that key (AES). A recording made today can be opened the day the first step breaks." />
 
 ## Show me the money! No, show me the primes
 
@@ -76,7 +76,7 @@ What's new is how the price of breaking the lock grows. Imagine making the lock 
 - with the old known attacks, the price explodes as the lock grows;
 - with the new attack discovered by Anthropic, the price grows much more slowly with the size of the lock.
 
-<CalmCrypto part="race" title="The new attack is slower today. It just grows more slowly." note="The shape is illustrative, not to scale. Two numbers are real: the safety line (a number with 39 digits, about 2¹²⁸ operations) and the new attack&#39;s price on today&#39;s smallest standard lock, more than 2¹⁰⁰⁰ operations, a number with 302 digits (<a href=&quot;https://cirg.org/statements/1/&quot;>Cryptography Incident Review Group</a>, 30 Nov 2026)." />
+<CalmCrypto part="race" title="The new attack is not faster, it just grows more slowly" note="The shape is illustrative, not to scale. Two numbers are real: the safety line (a number with 39 digits, about 2¹²⁸ operations) and the new attack&#39;s price on today&#39;s smallest standard lock, more than 2¹⁰⁰⁰ operations, a number with 302 digits (<a href=&quot;https://cirg.org/statements/1/&quot;>Cryptography Incident Review Group</a>, 30 Nov 2026)." />
 
 And in cryptography, that makes people uneasy. Think about a race. Before this week, the lock was like a faster runner, with a head start the size of a galaxy, so its lead only grew. Now we know of an attacker who, in theory, runs faster than the lock itself. It just happens to start a galaxy behind. So, if someone finds a shortcut (or a wormhole) that cuts that lead, we can't simply say "just make the lock bigger" the way we used to. And we don't know whether there's another attack still to be discovered.
 
