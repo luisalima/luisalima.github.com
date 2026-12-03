@@ -25,6 +25,9 @@ export async function getStaticPaths() {
   }));
 }
 
+const titleSize = (t: string) =>
+  t.length > 90 ? 44 : t.length > 70 ? 50 : t.length > 50 ? 60 : 72;
+
 export const GET: APIRoute = async ({ props, url }) => {
   if (!config.features.dynamicOgImage) {
     return new Response(null, { status: 404, statusText: "Not found" });
@@ -108,7 +111,8 @@ export const GET: APIRoute = async ({ props, url }) => {
                       type: "p",
                       props: {
                         style: {
-                          fontSize: 72,
+                          // long titles shrink so they fit the card (72px cut off an 83-char title)
+                          fontSize: titleSize(props.data.title),
                           fontWeight: "bold",
                           maxHeight: "84%",
                           overflow: "hidden",
