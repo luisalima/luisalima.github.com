@@ -69,7 +69,7 @@ Now, **quality**... as you might expect, is the one you can't really work out on
 
 <ThreeNumbers title="Pick a model to see the parameters and memory" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
 
-<WhatFits title="Pick a GPU: which models fit?" note="Fits = weights plus 20% for the context. Speed is a ceiling for one request: real speed is lower. GPU memory and bandwidth from vendor spec sheets (B200: 180 GB usable)." />
+<WhatFits title="Pick a GPU: which models fit?" note="Fits = weights plus 20% for the context. Speed is a ceiling for one request: real speed is lower. GPU memory and bandwidth from vendor spec sheets (B200: 180 GB usable). OpenAI releases the gpt-oss models with most of their weights already at 4-bit (MXFP4), so their 16-bit and 8-bit columns are what-ifs." />
 
 Think about what happens when you paste a 200-page PDF into the chat. The parameters are fixed, meaning that they don't change: what the model learned keeps being there. But the context does, and it moves all of the three numbers that we talked about:
 
