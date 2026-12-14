@@ -77,7 +77,7 @@ See the example below: a large photo that is saved as a compressed JPEG is usual
 
 And there is a twist: nothing here is linear. Models that are trained on more data can lose even more when quantized, compared to their baseline (the original version) ([Ouyang et al., 2024](https://arxiv.org/abs/2411.17691)). But losing more compared to the original version doesn't mean that you end up worse. So again, which one wins for your task is a quality question, and I'm going to do a deep dive on it in a later post.
 
-Next in this series: will it fit in memory (working out the memory for Amazon's new Ergo), quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
+Next in this series: will it fit in memory (working out the memory for Amazon's Ergo, 1.1 trillion parameters), what the context costs, and why every user needs their own KV cache, quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
 
 <PromptBox
   intro="Because it's nice to figure things out within an LLM, I suggest that you try the prompt below to learn more"
