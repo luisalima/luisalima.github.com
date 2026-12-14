@@ -20,7 +20,7 @@ import PhotoQuant from "@/components/PhotoQuant.astro";
 Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
 Title, description and PromptBox intro agreed 12-02. Series: running-local-agents (Luisa 12-02); its intro + chapter list need updating before it goes live. */}
 
-The spark for this article started in a customer meeting. Because of private data, the project needs a model that is close to the best ones out there (what people call frontier models), but running **locally** in the customer's own hardware. So the question was: what hardware do we need to buy to run such a model?
+The spark for this article was a customer meeting. Because of private data, the project needs a model that is close to the best ones out there (what people call frontier models), but running **locally** on the customer's own hardware. So the question was: what hardware do we need to buy to run such a model?
 
 That's when I realized that (at least by my standards), I didn't know enough about AI hardware yet.
 
@@ -50,25 +50,27 @@ To see that drop, we will need a test set (a list of questions with the answers 
 
 Whatever model you test, three numbers decide whether it works:
 
-- **Memory:** does it fit? Measured in gigabytes of GPU memory (the GPU is the graphics chip; the model has to be loaded in its memory while it runs).
+- **Memory:** does it fit? Measured in gigabytes of GPU memory (the GPU is the graphics chip; the model has to be loaded into its memory while it runs).
 - **Speed:** is it fast enough? Measured in tokens per second, per request (a token is a piece of a word in the case of a large language model, and it's approximately three-quarters of a word in English).
 - **Quality:** is it right often enough? Measured as a score on your own test set (commonly called an "eval").
 
  We work out the first two on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
 
-### Parameters, context, consequences in inference speed and quality
+### Parameters, context, consequences on inference speed and quality
 
 **Parameters** are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills (ready-made instructions for a task), and the conversation so far.
 
 <SchoolDesk title="What the model learned versus what’s on the desk" note="Press the button to see what changes with every request" />
 
-**Memory** is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to have some confusion about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
+**Memory** is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes (a byte is 8 bits, and a bit is a single 0 or 1). And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below).
+
+Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to get confused about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
 
 Now, **quality**... as you might expect, is the one you can't really work out on paper. I'll go into more depth on that, and on evals, in another post.
 
 <ThreeNumbers title="Pick a model to see relationships between parameters, memory, speed and quality" note="Estimated ceilings. How much a long input adds depends on the model’s architecture (next post). Parameter counts are from each model card; bandwidth comes from vendor spec sheets." />
 
-Think about what happens when you paste a 200-page PDF into the chat. The parameters are fixed, meaning that they don't change: what the model learned keeps being there. But the context does, and it moves all of the three numbers that we talked about:
+Think about what happens when you paste a 200-page PDF into the chat. The parameters are fixed, meaning that they don't change: what the model learned stays there. But the context does, and it moves all of the three numbers that we talked about:
 
 - **Memory grows:** the memory for the parameters will stay the same, but the memory for the context, which is also called the KV cache, grows with every token of the PDF. Now, how fast it grows depends on the model's architecture, in this case on its attention mechanism. The attention mechanism is the part that looks back over the context, and we will talk more about it in the next post.
 - **Speed drops:** the model reads the whole PDF before it writes the first word or token, and every word after that looks back over it. One of the things that many people don't understand is that the model needs to read over the entire context for all tokens that it generates: that is what you pasted and also the response so far.
@@ -83,11 +85,11 @@ There are two dials for picking a smaller model: you can pick a model with fewer
 
 <RoundingWords title="Rounding every parameter, for the '0.5208' parameter example" note="A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy example at the same number of bits." />
 
-What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I found this a bit puzzling, so here's some intuition.
+What I didn't know is that often a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I found this a bit puzzling, so here's some intuition.
 
 If a model has more parameters, it means that it has more room to learn. So the bigger model, even working at a lower precision, has room for more of what it learned than a smaller model, because the smaller model has fewer parameters. If we round each of those numbers, we're adding a little noise to each one. And in a big model, what is learned is spread across those many parameters, so the small errors sometimes even cancel out. Now, a small model at full precision is going to keep every number exact, but it has fewer numbers to hold what it has learned. So in reality, the precision doesn't really help in some scenarios.
 
-See the example below: a large photo that is saved as a compressed JPEG is usually going to have a better result than a tiny thumbnail that was saved perfectly. The large one can be slightly fuzzier than it was before compression, but you can still see much more detail in it, because there was so much more detail in it before it was compressed.
+See the example below: a large photo that is saved with fewer colours is usually going to look better than a tiny thumbnail that was saved perfectly. The large one can be slightly fuzzier than it was before compression, but you can still see much more detail in it, because there was so much more detail in it before it was compressed.
 
 <PhotoQuant title="Same memory: more pixels with rounded colours, or fewer pixels with exact ones?" note="Colour depth works like precision: bits per value. The scene is drawn in code. Try 1-bit: with only 2 shades per colour, the big image breaks." />
 
@@ -97,7 +99,7 @@ And there is a twist: nothing here is linear. Models that are trained on more da
 Next in this series: will it fit in memory (working out the memory for Amazon's Ergo, 1.1 trillion parameters), what the context costs, and why every user needs their own KV cache, quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
 
 <PromptBox
-  intro="Because it's nice to figure things out within an LLM, I suggest that you try the prompt below to learn more"
+  intro="Because it's nice to figure things out with an LLM (a large language model), I suggest that you try the prompt below to learn more"
   prompt={`I want to understand what it takes to run an open-weight AI model myself.
 Be my tutor, not a calculator.
 
