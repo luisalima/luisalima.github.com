@@ -30,12 +30,18 @@ export const PRECISIONS: Precision[] = [
 
 // Memory and bandwidth from vendor spec sheets. Multi-GPU bandwidth is the sum across cards
 // (what tensor parallelism can use at best). Keep the list sorted by memory: the figures pick the first that fits.
-export interface Hardware { id: string; name: string; gb: number; bw: number; source: string }
+// single = one card (or one laptop): shown in the "Pick a GPU" figure.
+export interface Hardware { id: string; name: string; gb: number; bw: number; source: string; single?: boolean }
 export const HARDWARE: Hardware[] = [
-  { id: "4090", name: "RTX 4090", gb: 24, bw: 1008, source: "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/" },
-  { id: "h100", name: "1 × H100", gb: 80, bw: 3350, source: "https://www.nvidia.com/en-us/data-center/h100/" },
-  { id: "m4max", name: "MacBook Pro, M4 Max", gb: 128, bw: 546, source: "https://www.apple.com/macbook-pro/specs/" },
-  { id: "h200", name: "1 × H200", gb: 141, bw: 4800, source: "https://www.nvidia.com/en-us/data-center/h200/" },
+  { id: "4090", name: "RTX 4090", gb: 24, bw: 1008, single: true, source: "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/" },
+  { id: "h100", name: "1 × H100", gb: 80, bw: 3350, single: true, source: "https://www.nvidia.com/en-us/data-center/h100/" },
+  { id: "m4max", name: "MacBook Pro, M4 Max", gb: 128, bw: 546, single: true, source: "https://www.apple.com/macbook-pro/specs/" },
+  { id: "h200", name: "1 × H200", gb: 141, bw: 4800, single: true, source: "https://www.nvidia.com/en-us/data-center/h200/" },
+  // B200: NVIDIA's DGX B200 page lists 1,440 GB and 64 TB/s for 8 GPUs, so 180 GB and 8 TB/s each (some sources say 192 GB raw).
+  { id: "b200", name: "1 × B200", gb: 180, bw: 8000, single: true, source: "https://www.nvidia.com/en-gb/data-center/dgx-b200/" },
+  { id: "mi300x", name: "1 × AMD MI300X", gb: 192, bw: 5300, single: true, source: "https://www.amd.com/en/products/accelerators/instinct/mi300.html" },
+  { id: "mi325x", name: "1 × AMD MI325X", gb: 256, bw: 6000, single: true, source: "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/instinct-mi325x-datasheet.pdf" },
+  { id: "mi355x", name: "1 × AMD MI355X", gb: 288, bw: 8000, single: true, source: "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x.html" },
   { id: "8h100", name: "8 × H100", gb: 640, bw: 26800, source: "https://www.nvidia.com/en-us/data-center/h100/" },
   { id: "8h200", name: "8 × H200", gb: 1128, bw: 38400, source: "https://www.nvidia.com/en-us/data-center/h200/" },
 ];

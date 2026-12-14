@@ -8,7 +8,6 @@ tags: ["open-weights", "local-models", "ai-fundamentals"]
 series: running-local-agents
 seriesOrder: 1
 ---
-
 import SchoolDesk from "@/components/SchoolDesk.astro";
 import ThreeNumbers from "@/components/ThreeNumbers.astro";
 import Staircase from "@/components/Staircase.astro";
@@ -16,20 +15,27 @@ import PromptBox from "@/components/PromptBox.astro";
 import Levers from "@/components/Levers.astro";
 import RoundingWords from "@/components/RoundingWords.astro";
 import PhotoQuant from "@/components/PhotoQuant.astro";
+import WhatFits from "@/components/WhatFits.astro";
 
 {/* Open-weight models, part 1. Text agreed with Luisa section by section on 2026-12-02 (dictated, then edited).
 Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
 Title, description and PromptBox intro agreed 12-02. Series: running-local-agents (Luisa 12-02); its intro + chapter list need updating before it goes live. */}
 
-This started in a customer meeting. Because of private data, the project needs a model that is close to the best ones out there (what people call frontier models), but running locally. So the question was: what hardware do we need to buy to run it?
+The spark for this article started in a customer meeting. Because of private data, the project needs a model that is close to the best ones out there (what people call frontier models), but running **locally** in the customer's own hardware. So the question was: what hardware do we need to buy to run such a model?
 
-That's when I realized that, at least by my standards, I didn't know enough about AI hardware yet.
+That's when I realized that (at least by my standards), I didn't know enough about AI hardware yet.
 
-There are two questions about the size of the model. The first one is: how big is the model you actually need? And the second one: how big is the model that you are using nowadays? In my case, for the ones that I use every day, which are Opus 5.5, Fable 5.2, GPT-Astra 6 and Google Neon, nobody knows outside of the labs, which are the companies that make them: they don't really publish the size of the model. In technical terms, that's the number of parameters (you can read more about parameters below). Essentially, they're the numbers that the model learned during training.
+### What's in a "model size"?
+
+There are two questions about the size of the model. The first one is: how big is the model you actually need? And the second one: how big is the model that you are using nowadays? In my case, for the ones that I use every day, which are Opus 5.5, Fable 5.2, GPT-Astra 6(*) and Google Neon, nobody knows outside of the labs, which are the companies that make them: they don't really publish the size of the model. In technical terms, that's the number of parameters (you can read more about parameters below). Essentially, they're the numbers that the model learned during training.
+
+### Open-weight versus closed models
 
 The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. Training is when the model learns its parameters, and using the model afterwards to generate new tokens is called the inference step. This series is about inference. And I think that knowing how to run them shouldn't be a niche skill.
 
 So I'm writing a series of posts to learn it properly, and to help other people get there too.
+
+### You need to experiment and evaluate your own use case
 
 My answer to the customer was that it's difficult to pick hardware, for several reasons. We can only pick it for the models we know today, and those change every few months, or weeks, and sometimes even days. And aiming for "frontier level" means spending perhaps a lot more on hardware than you truly need.
 
@@ -39,7 +45,9 @@ Then go down: smaller models, and the same models at lower precision (each numbe
 
 To see that drop, we will need a test set (a list of questions with the answers we expect) made of the customer's own kind of cases.
 
-<Staircase title="Start at the top, step down" note="Illustrative numbers: the real ones come from the test set." />
+<Staircase title="Start at the top and step down" note="Illustrative numbers: the real ones come from the test set." />
+
+### The three numbers that matter for picking a model
 
 Whatever model you test, three numbers decide whether it works:
 
@@ -49,15 +57,19 @@ Whatever model you test, three numbers decide whether it works:
 
 The first two you can work out on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
 
-Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills (ready-made instructions for a task), the conversation so far.
+### Parameters versus context, and consequences in inference
 
-<SchoolDesk title="What it learned, and what’s on the desk" note="Press the button: the desk changes with every request, the parameters don’t." />
+**Parameters** are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills (ready-made instructions for a task), and the conversation so far.
 
-Memory is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to have some confusion about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
+<SchoolDesk title="What the model learned versus what’s on the desk" note="Press the button to see what changes with every request" />
 
-<ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn’t" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
+**Memory** is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to have some confusion about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
 
-Now, quality... as you might expect, is the one you can't really work out on paper. I'll go into more depth on that, and on evals, in another post.
+Now, **quality**... as you might expect, is the one you can't really work out on paper. I'll go into more depth on that, and on evals, in another post.
+
+<ThreeNumbers title="Pick a model to see the parameters and memory" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
+
+<WhatFits title="Pick a GPU: which models fit?" note="Fits = weights plus 20% for the context. Speed is a ceiling for one request: real speed is lower. GPU memory and bandwidth from vendor spec sheets (B200: 180 GB usable)." />
 
 Think about what happens when you paste a 200-page PDF into the chat. The parameters are fixed, meaning that they don't change: what the model learned keeps being there. But the context does, and it moves all of the three numbers that we talked about:
 
