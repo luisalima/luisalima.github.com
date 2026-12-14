@@ -64,7 +64,7 @@ Whatever model you test, three numbers decide whether it works:
 
 **Memory** is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes (a byte is 8 bits, and a bit is a single 0 or 1). And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below).
 
-Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to get confused about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
+**Speed** is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to get confused about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
 
 Now, **quality**... as you might expect, is the one you can't really work out on paper. I'll go into more depth on that, and on evals, in another post.
 
