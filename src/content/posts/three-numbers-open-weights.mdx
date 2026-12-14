@@ -79,7 +79,7 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 ### What is a "smaller model"?
 
 
-Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
+There are two dials for picking a smaller model: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
 <RoundingWords title="Rounding every parameter, for the '0.5208' parameter example" note="A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy example at the same number of bits." />
 
