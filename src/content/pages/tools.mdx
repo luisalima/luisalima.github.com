@@ -3,31 +3,64 @@ title: "Tools"
 description: "✍️ One line for search results and link previews: what these tools are for."
 ---
 
-import ToolsMap from "@/components/ToolsMap.astro";
 import ToolEntry from "@/components/ToolEntry.astro";
 
-{/* SCAFFOLD: Luisa writes every ✍️ paragraph; headings and links live in ToolEntry (checked). Delete this comment when done. */}
+{/* SCAFFOLD (restructured 12-14 with Luisa: looot first, then themes; no map). Luisa writes every ✍️ paragraph; headings and links live in ToolEntry (checked). Delete this comment when done. */}
 
-✍️ Intro, two or three sentences: the thread through these tools. Draft angle to rewrite or replace: each one checks something from the outside before you trust it.
+✍️ Intro, two or three sentences: what these tools have in common and why you build them.
 
-<ToolsMap part="map" title="✍️ The figure's claim, e.g. what you trust, and what checks it first" />
+<ToolEntry name="looot" links={[{ label: "looot.ai", href: "https://looot.ai/?utm_source=luisalima.com&utm_medium=referral&utm_campaign=tools" }, { label: "Open source on GitHub", href: "https://github.com/loootai" }, { label: "Used in: The fix ships weeks before the CVE does", href: "/notes/how-fast-do-cves-travel/" }, { label: "Tracking the fridges that went offline", href: "/notes/the-fridges-that-went-offline/" }]} />
 
-<ToolEntry name="outside-in" soon links={[]} />
+✍️ One or two lines, and that you cofounded it. (Facts: one key and one balance for thousands of data APIs, so agents pick their own tools; dozens of open-source apps and SDKs built on it in the loootai org; outside-in runs on it.)
 
-✍️ One or two lines: what it does, who it's for. (Facts: a founder gives it their domain and gets a one-page report of what investors, customers and attackers can learn from public data; built on looot; open source in the looot org.)
+## Keeping agents and code safe
+
+<ToolEntry name="sandshell" links={[{ label: "Repository", href: "https://github.com/liwala/sandshell" }, { label: "In: My current \"secure\" agentic coding stack", href: "/notes/my-current-stack/" }, { label: "How I set out to build an orchestrator and ended up writing a config", href: "/essays/how-i-set-out-to-build-a-coding-agent-orchestrator-and-ended-up-writing-a-config/" }]} />
+
+✍️ One or two lines. (Facts: sandbox, guardrails and audit across your coding agents; mostly yours, with contributions from Walid: credit him if you like.)
 
 <ToolEntry name="agent-repo-preflight" links={[{ label: "Repository", href: "https://github.com/luisalima/agent-repo-preflight" }, { label: "Why I built it: Dear agent, part three", href: "/notes/dear-agent-sealed-artifact/" }]} />
 
 ✍️ One or two lines. (Facts: clones a repo with no tokens in a throwaway container, lists the agent instruction files and everything that runs on open, flags red-flag wording; --agents asks Claude Code, Codex or Gemini CLI for a first read behind a network limit.)
 
+<ToolEntry name="skills-lock" links={[{ label: "Repository", href: "https://github.com/luisalima/skills-lock" }, { label: "Why I built it: Skills are just text files. So where's the lockfile?", href: "/essays/skills-need-a-lockfile/" }]} />
+
+✍️ One or two lines. (Facts: the lock layer for agent skills: a manifest in package.json, pinned commits and content hashes in skills-lock.json, reproducible installs.)
+
 <ToolEntry name="autoscan-kit" links={[{ label: "Repository", href: "https://github.com/luisalima/autoscan-kit" }, { label: "Why I built it: Dependency scanning should be a default, not a discipline", href: "/essays/dependency-scanning-should-be-a-default/" }]} />
 
 ✍️ One or two lines. (Facts: puts dependency scans where they fire on their own, so skipping a scan is harder than running it.)
 
-<ToolEntry name="looot" links={[{ label: "looot.ai", href: "https://looot.ai/?utm_source=luisalima.com&utm_medium=referral&utm_campaign=tools" }, { label: "Used in: The fix ships weeks before the CVE does", href: "/notes/how-fast-do-cves-travel/" }, { label: "Tracking the fridges that went offline", href: "/notes/the-fridges-that-went-offline/" }]} />
+<ToolEntry name="Defending against prompt injection" links={[{ label: "The series", href: "/series/defending-against-prompt-injection/" }, { label: "Repository", href: "https://github.com/luisalima/agentic-security" }]} />
 
-✍️ One or two lines, and that you cofounded it. (Facts: agents pick their own tools; outside-in runs on it.)
+✍️ One or two lines. (Facts: a step-by-step guide to securing agents against prompt injection, open to contributions; published here as a series.)
+
+## Working with agents
+
+<ToolEntry name="sheal" links={[{ label: "Repository", href: "https://github.com/liwala/sheal" }, { label: "In: My current \"secure\" agentic coding stack", href: "/notes/my-current-stack/" }, { label: "We are all herding agents", href: "/essays/we-are-all-herding-agents/" }]} />
+
+✍️ One or two lines. (Facts: a self-healing and self-learning loop for coding agents: browse past sessions and extract learnings; mostly yours, with contributions from Walid.)
+
+<ToolEntry name="agent-policy-kit" links={[{ label: "Repository", href: "https://github.com/luisalima/agent-policy-kit" }, { label: "My agent policy kit", href: "/notes/agent-policy-kit/" }]} />
+
+✍️ One or two lines. (Facts: installs one shared operating policy and skill set for coding agents into a project.)
+
+<ToolEntry name="opentasks-skill" links={[{ label: "Repository", href: "https://github.com/luisalima/opentasks-skill" }, { label: "Why I switched from beads to plaintext tasks", href: "/notes/opentasks-skill/" }]} />
+
+✍️ One or two lines. (Facts: a small Markdown/YAML convention plus a skill, so tasks and open questions live in docs/tasks/ and move with the diff.)
+
+## For me
+
+<ToolEntry name="local-whisper" links={[{ label: "Repository", href: "https://github.com/luisalima/local-whisper" }]} />
+
+✍️ One or two lines. (Facts: fully local speech-to-text for macOS with voice commands: hold a key, speak, release, and the text appears at your cursor; whisper.cpp, no cloud. You dictate your posts with it?)
+
+## Coming soon
+
+<ToolEntry name="outside-in" soon links={[]} />
+
+✍️ One or two lines. (Facts: a founder gives it their domain and gets a one-page report of what investors, customers and attackers can learn from public data; built on looot; open source in the looot org.)
 
 {/* FOOTER */}
 
-✍️ Closing line: the advisory offer, with a link to get in touch.
+✍️ Closing line: the advisory offer, with a link to get in touch. Optional: older experiments live on [my GitHub](https://github.com/luisalima).

@@ -4,7 +4,7 @@ interface Props { name: string; links: { label: string; href: string }[]; soon?:
 const { name, links, soon } = Astro.props;
 const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 ---
-<h2 id={id}>{name}{soon && <span class="te-soon"> · coming soon</span>}</h2>
+<h3 id={id}>{name}{soon && <span class="te-soon"> · coming soon</span>}</h3>
 {links.length > 0 && (
   <p class="te-links">
     {links.map((l, i) => <>{i > 0 && " · "}<a href={l.href}>{l.label}</a></>)}
