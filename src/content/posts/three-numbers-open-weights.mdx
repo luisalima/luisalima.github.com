@@ -14,6 +14,8 @@ import ThreeNumbers from "@/components/ThreeNumbers.astro";
 import Staircase from "@/components/Staircase.astro";
 import PromptBox from "@/components/PromptBox.astro";
 import Levers from "@/components/Levers.astro";
+import RoundingWords from "@/components/RoundingWords.astro";
+import PhotoQuant from "@/components/PhotoQuant.astro";
 
 {/* Open-weight models, part 1. Text agreed with Luisa section by section on 2026-12-02 (dictated, then edited).
 Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
@@ -67,13 +69,15 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 
 Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
+<RoundingWords title="Round every parameter: the top word holds, until it doesn't" note="A toy: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy at the same number of bits." />
+
 What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I found this a bit puzzling, so here's some intuition.
 
 If a model has more parameters, it means that it has more room to learn. So the bigger model, even working at a lower precision, has room for more of what it learned than a smaller model, because the smaller model has fewer parameters. If we round each of those numbers, we're adding a little noise to each one. And in a big model, what is learned is spread across those many parameters, so the small errors sometimes even cancel out. Now, a small model at full precision is going to keep every number exact, but it has fewer numbers to hold what it has learned. So in reality, the precision doesn't really help in some scenarios.
 
 See the example below: a large photo that is saved as a compressed JPEG is usually going to have a better result than a tiny thumbnail that was saved perfectly. The large one can be slightly fuzzier than it was before compression, but you can still see much more detail in it, because there was so much more detail in it before it was compressed.
 
-{/* FIGURE (to build): photo-quantization. Same memory budget; slider = bits per pixel. Large image at 4-bit colour vs tiny image at 16-bit colour; at 2-bit the large one falls apart. */}
+<PhotoQuant title="Same memory: more pixels with rounded colours, or fewer pixels with exact ones?" note="Colour depth works like precision: bits per value. The scene is drawn in code. Try 1-bit: with only 2 shades per colour, the big image breaks." />
 
 And there is a twist: nothing here is linear. Models that are trained on more data can lose even more when quantized, compared to their baseline (the original version) ([Ouyang et al., 2024](https://arxiv.org/abs/2411.17691)). But losing more compared to the original version doesn't mean that you end up worse. So again, which one wins for your task is a quality question, and I'm going to do a deep dive on it in a later post.
 
