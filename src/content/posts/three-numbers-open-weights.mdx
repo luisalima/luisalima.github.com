@@ -30,7 +30,7 @@ There are two questions about the size of the model. The first one is: how big i
 
 ### Open-weight versus closed models
 
-The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. Training is when the model learns its parameters, and using the model afterwards to generate new tokens (pieces of words, more on that below) is called the inference step. This series is about inference. And I think that knowing how to run them shouldn't be a niche skill.
+The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. Training is when the model learns its parameters, and using the model afterwards to generate new tokens (pieces of words, more on that below) is called the inference step. This series is about inference, because I think that knowing how to run these models shouldn't be a niche skill.
 
 So I'm writing a series of posts to learn it properly, and to help other people get there too.
 
@@ -54,7 +54,7 @@ Whatever model you test, three numbers decide whether it works:
 - **Speed:** is it fast enough? Measured in tokens per second, per request (a token is a piece of a word in the case of a large language model, and it's approximately three-quarters of a word in English).
 - **Quality:** is it right often enough? Measured as a score on your own test set (commonly called an "eval").
 
-The first two you can work out on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
+ We work out the first two on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
 
 ### Parameters, context, consequences in inference speed and quality
 
@@ -74,13 +74,14 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 - **Speed drops:** the model reads the whole PDF before it writes the first word or token, and every word after that looks back over it. One of the things that many people don't understand is that the model needs to read over the entire context for all tokens that it generates: that is what you pasted and also the response so far.
 - **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172): models tend to pay less attention to the middle of a long input, which is called the "lost in the middle" problem. You can check for it with a "needle in a haystack" test: hide one fact in a long text and ask for it.
 
+<Levers title="Click a lever: which numbers does it move?" note="Precision and context move all three. Everything else moves one or two." />
+
 ### What is a "smaller model"?
 
-<Levers title="Click a lever: which numbers does it move?" note="Precision and context move all three. Everything else moves one or two." />
 
 Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
-<RoundingWords title="Round every parameter: the top word holds, until it doesn't" note="A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy at the same number of bits." />
+<RoundingWords title="Rounding every parameter, for the '0.5208' parameter example" note="A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy example at the same number of bits." />
 
 What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I found this a bit puzzling, so here's some intuition.
 
