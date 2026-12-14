@@ -45,13 +45,13 @@ Whatever model you test, three numbers decide whether it works:
 - **Speed:** is it fast enough? Measured in tokens per second, per request (a token is a piece of a word in the case of a large language model, and it's approximately three-quarters of a word in English).
 - **Quality:** is it right often enough? Measured as a score on your own test set (commonly called an "eval").
 
-The first two you can work out on paper, from the model card. To see how, it helps to separate two things: parameters and context.
+The first two you can work out on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
 
-Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills, the conversation so far.
+Parameters are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills (ready-made instructions for a task), the conversation so far.
 
 <SchoolDesk title="What it learned, and what’s on the desk" note="Press the button: the desk changes with every request, the parameters don’t." />
 
-Memory is mostly about parameters: the number of parameters × the bytes each one takes (that relates to quantization). Speed is mostly about the parameters that are active: to generate each new token, the model has to read all of them from memory once.
+Memory is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once.
 
 <ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn’t" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
 
