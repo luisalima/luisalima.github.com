@@ -1,66 +1,79 @@
 ---
 title: "Tools"
-description: "✍️ One line for search results and link previews: what these tools are for."
+description: "Open-source tools I built for working with coding agents, and for checking what they touch before you trust it."
 ---
 
 import ToolEntry from "@/components/ToolEntry.astro";
 
 {/* SCAFFOLD (restructured 12-14 with Luisa: looot first, then themes; no map). Luisa writes every ✍️ paragraph; headings and links live in ToolEntry (checked). Delete this comment when done. */}
 
-✍️ Intro, two or three sentences: what these tools have in common and why you build them.
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+I build small tools when I keep doing the same check by hand. Most of them are about the same thing: knowing what an agent will touch before it touches it. They're all open source, and each one has a post about why it exists.
 
 <ToolEntry name="looot" links={[{ label: "looot.ai", href: "https://looot.ai/?utm_source=luisalima.com&utm_medium=referral&utm_campaign=tools" }, { label: "Open source on GitHub", href: "https://github.com/loootai" }, { label: "Used in: The fix ships weeks before the CVE does", href: "/notes/how-fast-do-cves-travel/" }, { label: "Tracking the fridges that went offline", href: "/notes/the-fridges-that-went-offline/" }]} />
 
-✍️ One or two lines, and that you cofounded it. (Facts: one key and one balance for thousands of data APIs, so agents pick their own tools; dozens of open-source apps and SDKs built on it in the loootai org; outside-in runs on it.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+I cofounded looot. It gives agents one key and one balance for thousands of data APIs, so they can pick the right tool for the job and you see the price before it runs. Several of my data posts were built on it.
 
 ## Keeping agents and code safe
 
 <ToolEntry name="sandshell" links={[{ label: "Repository", href: "https://github.com/liwala/sandshell" }, { label: "In: My current \"secure\" agentic coding stack", href: "/notes/my-current-stack/" }, { label: "How I set out to build an orchestrator and ended up writing a config", href: "/essays/how-i-set-out-to-build-a-coding-agent-orchestrator-and-ended-up-writing-a-config/" }]} />
 
-✍️ One or two lines. (Facts: sandbox, guardrails and audit across your coding agents; mostly yours, with contributions from Walid: credit him if you like.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Sandbox, guardrails and audit across your coding agents. I use it to switch on each agent's own sandbox and check that the settings do what I think they do. Built with contributions from Walid.
 
 <ToolEntry name="agent-repo-preflight" links={[{ label: "Repository", href: "https://github.com/luisalima/agent-repo-preflight" }, { label: "Why I built it: Dear agent, part three", href: "/notes/dear-agent-sealed-artifact/" }]} />
 
-✍️ One or two lines. (Facts: clones a repo with no tokens in a throwaway container, lists the agent instruction files and everything that runs on open, flags red-flag wording; --agents asks Claude Code, Codex or Gemini CLI for a first read behind a network limit.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Look at a repo before your coding agent does. It clones it into a throwaway container with no tokens, lists the instruction files agents will read and everything that runs when you open it, and flags suspicious wording.
 
 <ToolEntry name="skills-lock" links={[{ label: "Repository", href: "https://github.com/luisalima/skills-lock" }, { label: "Why I built it: Skills are just text files. So where's the lockfile?", href: "/essays/skills-need-a-lockfile/" }]} />
 
-✍️ One or two lines. (Facts: the lock layer for agent skills: a manifest in package.json, pinned commits and content hashes in skills-lock.json, reproducible installs.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Skills are code your agent runs, so they get a lockfile: pinned commits and content hashes, and the same install every time.
 
 <ToolEntry name="autoscan-kit" links={[{ label: "Repository", href: "https://github.com/luisalima/autoscan-kit" }, { label: "Why I built it: Dependency scanning should be a default, not a discipline", href: "/essays/dependency-scanning-should-be-a-default/" }]} />
 
-✍️ One or two lines. (Facts: puts dependency scans where they fire on their own, so skipping a scan is harder than running it.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Puts dependency scans where they run on their own, so skipping a scan takes more effort than running it.
 
 <ToolEntry name="Defending against prompt injection" links={[{ label: "The series", href: "/series/defending-against-prompt-injection/" }, { label: "Repository", href: "https://github.com/luisalima/agentic-security" }]} />
 
-✍️ One or two lines. (Facts: a step-by-step guide to securing agents against prompt injection, open to contributions; published here as a series.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+A step-by-step guide to securing agents against prompt injection. It's published here as a series, and the repository is open to contributions.
 
 ## Working with agents
 
 <ToolEntry name="sheal" links={[{ label: "Repository", href: "https://github.com/liwala/sheal" }, { label: "In: My current \"secure\" agentic coding stack", href: "/notes/my-current-stack/" }, { label: "We are all herding agents", href: "/essays/we-are-all-herding-agents/" }]} />
 
-✍️ One or two lines. (Facts: a self-healing and self-learning loop for coding agents: browse past sessions and extract learnings; mostly yours, with contributions from Walid.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+A self-healing and self-learning loop for coding agents: it keeps past sessions around long enough to learn from them, and turns what went wrong into rules for next time. Built with contributions from Walid.
 
 <ToolEntry name="agent-policy-kit" links={[{ label: "Repository", href: "https://github.com/luisalima/agent-policy-kit" }, { label: "My agent policy kit", href: "/notes/agent-policy-kit/" }]} />
 
-✍️ One or two lines. (Facts: installs one shared operating policy and skill set for coding agents into a project.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+One operating policy and one set of skills, installed into any project, so every agent I use starts from the same rules.
 
 <ToolEntry name="opentasks-skill" links={[{ label: "Repository", href: "https://github.com/luisalima/opentasks-skill" }, { label: "Why I switched from beads to plaintext tasks", href: "/notes/opentasks-skill/" }]} />
 
-✍️ One or two lines. (Facts: a small Markdown/YAML convention plus a skill, so tasks and open questions live in docs/tasks/ and move with the diff.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Tasks and open questions as plain files in the repo, managed by a skill, so they move with the diff instead of living in another tool.
 
 ## For me
 
 <ToolEntry name="local-whisper" links={[{ label: "Repository", href: "https://github.com/luisalima/local-whisper" }]} />
 
-✍️ One or two lines. (Facts: fully local speech-to-text for macOS with voice commands: hold a key, speak, release, and the text appears at your cursor; whisper.cpp, no cloud. You dictate your posts with it?)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Fully local dictation for macOS: hold a key, speak, release, and the text appears at your cursor. No cloud. It's how I write the first draft of most posts.
 
 ## Coming soon
 
 <ToolEntry name="outside-in" soon links={[]} />
 
-✍️ One or two lines. (Facts: a founder gives it their domain and gets a one-page report of what investors, customers and attackers can learn from public data; built on looot; open source in the looot org.)
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+Give it your company's domain and get a one-page report of what investors, customers and attackers can learn about you from public data. Built on looot.
 
 {/* FOOTER */}
 
-✍️ Closing line: the advisory offer, with a link to get in touch. Optional: older experiments live on [my GitHub](https://github.com/luisalima).
+{/* [mine] Claude's proposal 12-14, for Luisa to rewrite */}
+If your team is working out how to run coding agents safely, that's what I advise on. [Get in touch](mailto:hi+blog@luisalima.com). Older experiments live on [my GitHub](https://github.com/luisalima).
