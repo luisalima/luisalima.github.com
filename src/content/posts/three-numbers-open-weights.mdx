@@ -51,13 +51,13 @@ Parameters are what the model learned: billions of numbers, set during training 
 
 <SchoolDesk title="What it learned, and what’s on the desk" note="Press the button: the desk changes with every request, the parameters don’t." />
 
-Memory is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once.
+Memory is influenced mostly by parameters, but it's not the number alone: it's the number of parameters times the space that each one occupies in bytes. And that is related to something called quantization, which is the precision each parameter is stored with, and it can affect the quality of the responses (more on that below). Speed is mostly about the parameters that are active, meaning that some models only use part of their parameters for producing each token: these are called mixture-of-experts models. To generate each new token, the model has to read all of the active parameters from memory once. It's easy to have some confusion about whether the model architecture influences the memory that is loaded. But the fact is that all the parameters still need to be loaded in memory, and the only benefit when you have mixture of experts is the speed and the lower cost per token.
 
 <ThreeNumbers title="Pick a model: two numbers follow on paper, one doesn’t" note="Ceilings, not benchmarks: real speed is lower. How much a long input adds depends on the model’s architecture (next post). Parameter counts from each model card; bandwidth from vendor spec sheets." />
 
-Now, quality... as usual, is the one you can't really work out on paper. I'll go more in depth on that and evals in another post.
+Now, quality... as you might expect, is the one you can't really work out on paper. I'll go into more depth on that, and on evals, in another post.
 
-Now, suppose you paste a 200-page PDF into the chat. The parameters don't change. The context does, and it moves all three numbers:
+Suppose you paste a 200-page PDF into the chat. The parameters don't change. The context does, and it moves all three numbers:
 
 - **Memory grows:** every token in the context takes space. How much depends on the model's architecture.
 - **Speed drops:** the model reads the whole PDF before it writes the first word, and every word after that looks back over it.
