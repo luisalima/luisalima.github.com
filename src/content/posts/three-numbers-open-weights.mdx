@@ -65,7 +65,7 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 
 <Levers title="Click a lever: which numbers does it move?" note="Precision and context move all three. Everything else moves one or two." />
 
-One of the things many people don't know is that picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same parameters and the same vocabulary, but it stores what it learned "more roughly", and it needs a quarter of the memory at 4-bit.
+Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
 What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit with the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). So again, whether it does that for your task is a quality question. I'm going to do a deep dive on it in a later post.
 
