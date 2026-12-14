@@ -59,9 +59,9 @@ Now, quality... as you might expect, is the one you can't really work out on pap
 
 Think about what happens when you paste a 200-page PDF into the chat. The parameters are fixed, meaning that they don't change: what the model learned keeps being there. But the context does, and it moves all of the three numbers that we talked about:
 
-- **Memory grows:** the memory for the parameters will stay the same, but the memory for the context, which is also called the KV cache, grows with every token of the PDF. Now, how fast it grows depends on the model's architecture, but in this case it is on its attention mechanism. The attention mechanism is the part that looks back over the context, and we will talk more about it in the next post.
-- **Speed drops:** the model reads the whole PDF before it writes the first word, and every word after that looks back over it.
-- **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172).
+- **Memory grows:** the memory for the parameters will stay the same, but the memory for the context, which is also called the KV cache, grows with every token of the PDF. Now, how fast it grows depends on the model's architecture, in this case on its attention mechanism. The attention mechanism is the part that looks back over the context, and we will talk more about it in the next post.
+- **Speed drops:** the model reads the whole PDF before it writes the first word or token, and every word after that looks back over it. One of the things that many people don't understand is that the model needs to read over the entire context for all tokens that it generates: that is what you pasted and also the response so far.
+- **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172): models tend to pay less attention to the middle of a long input, which is called the "lost in the middle" problem. You can check for it with a "needle in a haystack" test: hide one fact in a long text and ask for it.
 
 <Levers title="Click a lever: which numbers does it move?" note="Precision and context move all three. Everything else moves one or two." />
 
