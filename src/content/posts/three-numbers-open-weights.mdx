@@ -67,7 +67,15 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 
 Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
-What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit with the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). So again, whether it does that for your task is a quality question. I'm going to do a deep dive on it in a later post.
+What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I was thinking that this was a bit puzzling, so here's some intuition.
+
+If a model has more parameters, it means that it has more room to learn. So the bigger model, even working at a lower precision, has a wider range of learnings than a smaller model could represent, because the smaller model has fewer parameters. If we round each of those learnings, so to speak, we're adding a little noise to each one. And in a big model, what is learned is spread across those many parameters, so the small errors sometimes even cancel out. Now, a small model at full precision is going to keep every number exact, but it has fewer numbers to hold what it has learned. So in reality, the precision doesn't really help in some scenarios.
+
+See the example below: a large photo that is saved as a compressed JPEG is always going to have a better result than a tiny thumbnail that was saved perfectly. The large one can be slightly fuzzier than it was before compression, but you can still see much more detail in it, because there was so much more detail in it before it was compressed.
+
+{/* FIGURE (to build): photo-quantization. Same memory budget; slider = bits per pixel. Large image at 4-bit colour vs tiny image at 16-bit colour; at 2-bit the large one falls apart. */}
+
+And there is a twist: nothing here is linear. Models that are trained on more data can lose even more when quantized, compared to their baseline, so to the original version ([Ouyang et al., 2024](https://arxiv.org/abs/2411.17691)). But losing more compared to the original version doesn't mean that you end up worse. So again, what you need for your task is a quality question, and I'm going to do a deep dive on it in a later post.
 
 Next in this series: will it fit in memory (working out the memory for Amazon's new Ergo), quantization, evals, and how to try these models on a laptop, through a hosted API or on your own server.
 
