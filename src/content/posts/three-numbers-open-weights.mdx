@@ -19,28 +19,30 @@ import Levers from "@/components/Levers.astro";
 Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
 Title, description and PromptBox intro agreed 12-02. Series: running-local-agents (Luisa 12-02); its intro + chapter list need updating before it goes live. */}
 
-This started in a customer meeting. Because of private data, the project needs a model that is close to frontier, but running locally. So the question was: what hardware do we need to buy to run it?
+This started in a customer meeting. Because of private data, the project needs a model that is close to the best ones out there (what people call frontier models), but running locally. So the question was: what hardware do we need to buy to run it?
 
-That's when I realized I didn't know enough about AI hardware :]
+That's when I realized that, at least by my standards, I didn't know enough about AI hardware yet.
 
-How big is the model you need? For the ones I use every day, like Opus 5.5 and GPT-Astra 6, nobody knows outside of the labs: they don't publish how many parameters they have.
+There are two questions about the size of the model. The first one is: how big is the model you actually need? And the second one: how big is the model that you are using nowadays? In my case, for the ones that I use every day, which are Opus 5.5, Fable 5.2, GPT-Astra 6 and Google Neon, nobody knows outside of the labs, which are the companies that make them: they don't really publish the size of the model. In technical terms, that's the number of parameters (you can read more about parameters below). Essentially, they're the numbers that the model learned during training.
 
-So I'm writing a series of posts to learn it properly, and to help other people get there too. These models are open, and knowing how to run them shouldn't be a niche skill.
+The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. And I think that knowing how to run them shouldn't be a niche skill.
 
-So my answer to the customer was that it's difficult to pick hardware, for several reasons. We can only pick it for the models we know today, those change every few months, or weeks, and sometimes even days, and aiming for "frontier level" will amount to disproportionate spend on hardware.
+So I'm writing a series of posts to learn it properly, and to help other people get there too.
 
-So I suggested an experimental approach: start at the top, but then step down. First a frontier model, on data that isn't private (synthetic or de-identified cases), to see how good the answers can get (that will be our best case). Then the largest open-weight model, running somewhere the customer accepts, to see how good they can get on hardware we control.
+My answer to the customer was that it's difficult to pick hardware, for several reasons. We can only pick it for the models we know today, and those change every few months, or weeks, and sometimes even days. And aiming for "frontier level" means spending perhaps a lot more on hardware than you truly need.
 
-Then go down: smaller models, and the same models at lower precision, and see how much the quality decays. The last step before it drops below what the customer needs in terms of quality and speed will tell you what hardware to buy.
+So I suggested an experimental approach: start at the top, but then step down. First a frontier model, on data that isn't private (synthetic or de-identified cases, which are made-up cases or real ones with the personal details removed), to see how good the answers can get (that will be our best case). Then the largest open-weight model, running somewhere the customer accepts, to see how good they can get on hardware we control.
 
-To see that drop, we will need a test set made of the customer's own kind of cases.
+Then go down: smaller models, and the same models at lower precision (each number stored more roughly, so it takes less memory; more on this below), and see how much the quality decays. The last step before it drops below what the customer needs in terms of quality and speed will tell you what hardware to buy.
+
+To see that drop, we will need a test set (a list of questions with the answers we expect) made of the customer's own kind of cases.
 
 <Staircase title="Start at the top, step down" note="Illustrative numbers: the real ones come from the test set." />
 
 Whatever model you test, three numbers decide whether it works:
 
-- **Memory:** does it fit? Measured in gigabytes of GPU memory.
-- **Speed:** is it fast enough? Measured in tokens per second, per request.
+- **Memory:** does it fit? Measured in gigabytes of GPU memory (the GPU is the graphics chip; the model has to be loaded in its memory while it runs).
+- **Speed:** is it fast enough? Measured in tokens per second, per request (a token is a piece of a word in the case of a large language model, and it's approximately three-quarters of a word in English).
 - **Quality:** is it right often enough? Measured as a score on your own test set (commonly called an "eval").
 
 The first two you can work out on paper, from the model card. To see how, it helps to separate two things: parameters and context.
