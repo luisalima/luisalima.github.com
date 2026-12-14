@@ -3,7 +3,7 @@ title: "Which open-weight model to run? Start at the top, then step down"
 pubDatetime: 2026-12-03T18:00:00.000Z
 description: "A customer asked what hardware to buy for running a model locally. My answer: start at the top, step down. What are the numbers that decide the result?"
 kind: note
-draft: false
+draft: true
 tags: ["open-weights", "local-models", "ai-fundamentals"]
 series: running-local-agents
 seriesOrder: 1
@@ -30,7 +30,7 @@ There are two questions about the size of the model. The first one is: how big i
 
 ### Open-weight versus closed models
 
-The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. Training is when the model learns its parameters, and using the model afterwards to generate new tokens is called the inference step. This series is about inference. And I think that knowing how to run them shouldn't be a niche skill.
+The models that I mentioned are closed. That means that they are proprietary and we don't know what their parameters are. But other models are open-weight. That means that their makers publish the parameters, which are also called weights (hence the name "open weights"), so that anyone can download and run them on their own hardware. Training is when the model learns its parameters, and using the model afterwards to generate new tokens (pieces of words, more on that below) is called the inference step. This series is about inference. And I think that knowing how to run them shouldn't be a niche skill.
 
 So I'm writing a series of posts to learn it properly, and to help other people get there too.
 
@@ -56,7 +56,7 @@ Whatever model you test, three numbers decide whether it works:
 
 The first two you can work out on paper because the makers usually publish a page called the model card where they describe the model, including its size, how it was trained, and how to run it. To see how, it helps to separate two things: parameters and context.
 
-### Parameters, context, and consequences in inference speed and quality
+### Parameters, context, consequences in inference speed and quality
 
 **Parameters** are what the model learned: billions of numbers, set during training and then frozen. They're the same for every request and every user. Context is what's "on the desk" for this one request: your message, the files, skills (ready-made instructions for a task), and the conversation so far.
 

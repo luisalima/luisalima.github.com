@@ -87,7 +87,7 @@ figure.pq .pq-mem b{color:var(--ink)}
       small.imageSmoothingEnabled = true; small.imageSmoothingQuality = "high"; small.clearRect(0, 0, W, H); small.drawImage(t, 0, 0, W, H);
       const mem = (W * H * 3 * b) / 8 / 1000;
       f.querySelector(".pq-sb")!.textContent = `${W} × ${H} pixels · ${b}-bit colour: ${L} shades per colour`;
-      f.querySelector(".pq-ss")!.textContent = `${sw} × ${sh} pixels · 16-bit colour: 65,536 shades per colour`;
+      f.querySelector(".pq-ss")!.textContent = `${sw} × ${sh} pixels · exact colours, stored at 16 bits per colour`;
       f.querySelector(".pq-mem")!.innerHTML = `Same memory for both: <b>about ${Math.round(mem)} KB</b>. Fewer bits per colour buys more pixels, the way fewer bits per parameter buys more parameters.`;
     };
     const pills = f.querySelector(".pills")!;

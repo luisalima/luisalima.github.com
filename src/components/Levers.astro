@@ -5,7 +5,7 @@ import "@/styles/ow.css";
 interface Props { title: string; note?: string }
 const { title, note } = Astro.props;
 const LEVERS = [
-  { id: "params", name: "Parameters", sub: "how big the model is", fx: { memory: "Every parameter has to sit in memory.", quality: "More room for what it learned." } },
+  { id: "params", name: "Parameters", sub: "how big the model is", fx: { memory: "Every parameter has to sit in memory.", speed: "Only if they are all active (not mixture-of-experts).", quality: "More room for what it learned." } },
   { id: "active", name: "Active parameters", sub: "used per token", fx: { speed: "Each new token reads all of them once." } },
   { id: "precision", name: "Precision", sub: "16-bit, 8-bit, 4-bit", fx: { memory: "Fewer bytes per parameter.", speed: "Fewer bytes to read per token.", quality: "A little rounding, which you measure." } },
   { id: "context", name: "Context", sub: "what you paste in", fx: { memory: "Every token takes space.", speed: "More to read before the first word, and slower words after.", quality: "Either way: helps if the answer is there, hurts if it's buried." } },

@@ -45,12 +45,12 @@ figure.tn .tn-pdf:empty{display:none}
       const w = m.total * p.bytes, need = w * 1.2;
       const hw = HARDWARE.find((h: any) => h.gb >= need);
       out("gb").textContent = `${fmt(w)} GB`;
-      out("gbw").innerHTML = `<b>${fmt(m.total)}B</b> parameters × <b>${p.bytes}</b> bytes = ${fmt(w)} GB of weights. Add ~20% for context: about ${fmt(need)} GB.<br>` +
+      out("gbw").innerHTML = `<b>${fmt(m.total)} billion</b> parameters × <b>${p.bytes}</b> bytes = ${fmt(w)} GB of weights. Add ~20% room for the context: about ${fmt(need)} GB. (Real files are a bit bigger: next post.)<br>` +
         (hw ? `Smallest setup here that fits: <b>${hw.name}</b> (${hw.gb} GB).` : `Doesn't fit on any setup in this list.`);
       const perWord = m.active * p.bytes;
       if (hw) {
         out("tps").textContent = `≤ ${fmt(hw.bw / perWord)} tok/s`;
-        out("tpsw").innerHTML = `Each word reads the <b>${fmt(m.active)}B</b> active parameters once: ${fmt(perWord)} GB. ${hw.name} moves <b>${hw.bw.toLocaleString("en")} GB/s</b>, so at most ${fmt(hw.bw / perWord)} words a second for one request. Real servers get less.`;
+        out("tpsw").innerHTML = `Each new token reads the <b>${fmt(m.active)} billion</b> active parameters once: ${fmt(perWord)} GB. ${hw.name} reads <b>${hw.bw.toLocaleString("en")} GB/s</b> from memory, so at most ${fmt(hw.bw / perWord)} tokens a second for one request. That's a ceiling: real speed is often several times lower, especially when few parameters are active.`;
       } else {
         out("tps").textContent = "–";
         out("tpsw").textContent = "No speed until it fits.";

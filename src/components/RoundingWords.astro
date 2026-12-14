@@ -14,9 +14,11 @@ const BITS = [16, 8, 4, 3, 2];
     <p class="lab">Precision</p>
     <div class="pills">{BITS.map((b) => <button type="button" data-b={b} aria-pressed={b === 16 ? "true" : "false"}>{b}-bit</button>)}</div>
     <p class="lab">1 · One parameter, rounded</p>
+    <p class="rw-intro">Each parameter is a number, here between the two ends of the line. Rounding moves it to the nearest allowed value.</p>
     <svg class="rw-line" viewBox="0 0 460 76" role="img" aria-label="A number line with the allowed values and one parameter snapping to the nearest one"></svg>
     <p class="rw-val"></p>
     <p class="lab rw-l2">2 · The cat sat on the ___</p>
+    <p class="rw-intro">The model gives every possible next word a score, turned into percentages. The highest one usually wins.</p>
     <div class="rw-bars"></div>
   </div>
   {note && <figcaption class="ow-n" set:html={note} />}
@@ -25,6 +27,7 @@ const BITS = [16, 8, 4, 3, 2];
 figure.rw svg.rw-line{display:block;width:100%;height:auto;margin-bottom:4px}
 figure.rw .rw-val{font-size:13.5px;color:var(--muted)!important;margin-bottom:18px!important}
 figure.rw .rw-val b{color:var(--ink)}
+figure.rw .rw-intro{font-size:13px;color:var(--muted)!important;margin:0 0 6px!important;line-height:1.5}
 figure.rw .rw-bars{display:flex;flex-direction:column;gap:7px}
 figure.rw .rw-row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px}
 figure.rw .rw-track{display:block;height:16px;background:#151b23;border-radius:4px;overflow:hidden}
