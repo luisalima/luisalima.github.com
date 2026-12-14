@@ -46,8 +46,10 @@ export const HARDWARE: Hardware[] = [
   { id: "8h200", name: "8 × H200", gb: 1128, bw: 38400, source: "https://www.nvidia.com/en-us/data-center/h200/" },
 ];
 
-// Ergo's real downloads, from the Hugging Face model card (checked via press coverage 2026-12-02;
-// re-check on the card itself before publishing).
+// Ergo's real downloads, from the Hugging Face model card (checked on the card itself 2026-12-14:
+// 1.1T total / 55B active, MXFP4 626 GB, MXFP8 1.17 TB, BF16 2.22 TB; API safetensors total 1,105,550,933,760 params).
+// For post 2 (KV cache): config.json has 64 layers, 8 KV heads, head_dim 128, global attention every 4th layer
+// (the others use a sliding window), so its KV cache grows much slower than a plain 64-layer model's.
 export const ERGO_FILES = [
   { label: "BF16 (16-bit)", gb: 2220, bits: 16 },
   { label: "MXFP8 (8-bit)", gb: 1170, bits: 8 },
