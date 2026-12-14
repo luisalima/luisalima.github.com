@@ -9,6 +9,7 @@ tags: ["open-weights", "local-models", "ai-fundamentals"]
 
 import GuessNumber from "@/components/GuessNumber.astro";
 import FitChart from "@/components/FitChart.astro";
+import WhatFits from "@/components/WhatFits.astro";
 import KvCalc from "@/components/KvCalc.astro";
 import LearnWithAgent from "@/components/LearnWithAgent.astro";
 
@@ -54,6 +55,10 @@ Customer work: anonymous. */}
 ✍️ **Put it together.** Does Ergo fit, and on what? Facts: at 4-bit with 20% for context ≈ 660 GB: more than 8 × H100 (640 GB), fits on 8 × H200 (1,128 GB). gpt-oss-120b at 4-bit fits one H100 (OpenAI designed it for that); gpt-oss-20b fits a 24 GB card.
 
 <FitChart title="Will it fit? Pick a model and a precision" note="Weights = parameters × bytes. Hardware memory from vendor spec sheets. Leave a few GB for the runtime too." />
+
+{/* Moved from part 1 (Luisa, 12-14): the reverse view, one GPU and every model. Her heading there was: How do "common" models fit "common" GPUs? */}
+
+<WhatFits title="Pick a GPU: which models fit?" note="Fits = weights plus 20% for the context. Speed is a ceiling for one request: real speed is lower. GPU memory and bandwidth from vendor spec sheets (B200: 180 GB usable). OpenAI releases the gpt-oss models with most of their weights already at 4-bit (MXFP4), so their 16-bit and 8-bit columns are what-ifs." />
 
 ✍️ **Closing.** What this means for the customer case (anonymous), and the next post: quantization, and how to try several quantized versions of one model and measure what you lose.
 

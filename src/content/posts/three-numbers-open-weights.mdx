@@ -15,7 +15,6 @@ import PromptBox from "@/components/PromptBox.astro";
 import Levers from "@/components/Levers.astro";
 import RoundingWords from "@/components/RoundingWords.astro";
 import PhotoQuant from "@/components/PhotoQuant.astro";
-import WhatFits from "@/components/WhatFits.astro";
 
 {/* Open-weight models, part 1. Text agreed with Luisa section by section on 2026-12-02 (dictated, then edited).
 Customer anonymous, and their use case stays out (no incident logs). Words inside the figures are drafts.
@@ -74,10 +73,6 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 - **Memory grows:** the memory for the parameters will stay the same, but the memory for the context, which is also called the KV cache, grows with every token of the PDF. Now, how fast it grows depends on the model's architecture, in this case on its attention mechanism. The attention mechanism is the part that looks back over the context, and we will talk more about it in the next post.
 - **Speed drops:** the model reads the whole PDF before it writes the first word or token, and every word after that looks back over it. One of the things that many people don't understand is that the model needs to read over the entire context for all tokens that it generates: that is what you pasted and also the response so far.
 - **Quality can go either way:** it helps if the answer is in the PDF, and it can hurt when the answer is [buried in the middle](https://arxiv.org/abs/2307.03172): models tend to pay less attention to the middle of a long input, which is called the "lost in the middle" problem. You can check for it with a "needle in a haystack" test: hide one fact in a long text and ask for it.
-
-### How do "common" models fit "common" GPUs?
-
-<WhatFits title="Pick a GPU: which models fit?" note="Fits = weights plus 20% for the context. Speed is a ceiling for one request: real speed is lower. GPU memory and bandwidth from vendor spec sheets (B200: 180 GB usable). OpenAI releases the gpt-oss models with most of their weights already at 4-bit (MXFP4), so their 16-bit and 8-bit columns are what-ifs." />
 
 ### What is a "smaller model"?
 
