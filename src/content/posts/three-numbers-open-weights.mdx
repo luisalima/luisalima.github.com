@@ -3,7 +3,7 @@ title: "Which open-weight model to run? Start at the top, then step down"
 pubDatetime: 2026-12-03T18:00:00.000Z
 description: "A customer asked what hardware to buy for running a model locally. My answer: start at the top, step down. What are the numbers that decide the result?"
 kind: note
-draft: true
+draft: false
 tags: ["open-weights", "local-models", "ai-fundamentals"]
 series: running-local-agents
 seriesOrder: 1
@@ -80,7 +80,7 @@ Think about what happens when you paste a 200-page PDF into the chat. The parame
 
 Picking a smaller model can mean one of two things. In reality, there are two dials: you can pick a model with fewer parameters, or you can keep the same model and store each parameter with less precision. That is called quantization. The model keeps the same number of parameters and the same vocabulary, but it stores what it learned "more roughly", and at 4-bit (half a byte per parameter) it needs a quarter of the memory it needs at 16-bit (2 bytes).
 
-<RoundingWords title="Round every parameter: the top word holds, until it doesn't" note="A toy: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy at the same number of bits." />
+<RoundingWords title="Round every parameter: the top word holds, until it doesn't" note="A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy at the same number of bits." />
 
 What I didn't know is that sometimes a big model at 4-bit beats a small model at 16-bit that takes the same memory ([Dettmers and Zettlemoyer, 2022](https://arxiv.org/abs/2212.09720)). I found this a bit puzzling, so here's some intuition.
 
