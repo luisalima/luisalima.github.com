@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 HERE = pathlib.Path(__file__).resolve().parent
-W, SCALE, GIF_W = 700, 2, 700          # page width, retina for stills, GIF pixel width (1x keeps files small)
+W, SCALE, GIF_W = 700, 2, 1400          # page width, retina scale, GIF pixel width (2x: sharp on retina screens)
 
 PREP = """([sel, title, caption, hide]) => {
   const f = document.querySelector(sel); f.scrollIntoView();
@@ -52,7 +52,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for i, fig in enumerate(r.FIGS, 1):
-            scale = 1 if fig["kind"] == "gif" else SCALE
+            scale = SCALE
             pg = b.new_page(viewport={"width": W, "height": 1000}, device_scale_factor=scale)
             pg.goto(f"{base}{r.PATH}"); pg.wait_for_timeout(2000)
             sel = fig["sel"]

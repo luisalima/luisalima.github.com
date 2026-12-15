@@ -8,7 +8,7 @@
    "caption": "Illustrative numbers: the real ones come from the test set.",
    "mine": [],
    "file": "/social/three-numbers-open-weights/static/01.gif",
-   "kb": 86
+   "kb": 209
   },
   {
    "title": "What the model learned versus what\u2019s on the desk",
@@ -18,7 +18,7 @@
     "caption"
    ],
    "file": "/social/three-numbers-open-weights/static/02.gif",
-   "kb": 88
+   "kb": 208
   },
   {
    "title": "Memory and speed for six open-weight models, at 16-bit and 4-bit",
@@ -48,7 +48,7 @@
    "caption": "A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy example at the same number of bits.",
    "mine": [],
    "file": "/social/three-numbers-open-weights/static/05.gif",
-   "kb": 207
+   "kb": 517
   },
   {
    "title": "Same memory: a big image with rounded colours beats a small exact one",
