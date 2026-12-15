@@ -1,0 +1,65 @@
+{
+ "slug": "three-numbers-open-weights",
+ "url": "https://luisalima.com/essays/three-numbers-open-weights/",
+ "figs": [
+  {
+   "title": "Start at the top and step down",
+   "alt": "Bars step down from a frontier model to smaller models and fewer bits; the last step above the 'good enough' line and fast enough is the one to buy",
+   "caption": "Illustrative numbers: the real ones come from the test set.",
+   "mine": [],
+   "file": "/social/three-numbers-open-weights/static/01.gif",
+   "kb": 86
+  },
+  {
+   "title": "What the model learned versus what\u2019s on the desk",
+   "alt": "A grid of parameters stays the same while the context changes with each new request",
+   "caption": "The parameters stay the same for every request; only the context on the desk changes.",
+   "mine": [
+    "caption"
+   ],
+   "file": "/social/three-numbers-open-weights/static/02.gif",
+   "kb": 88
+  },
+  {
+   "title": "Memory and speed for six open-weight models, at 16-bit and 4-bit",
+   "alt": "Table: weights in GB at 16-bit and 4-bit, the smallest setup that fits at 4-bit, and the speed ceiling for six open-weight models",
+   "caption": "Estimated ceilings for a short question. How much a long input adds depends on the model\u2019s architecture (next post). Parameter counts are from each model card; bandwidth comes from vendor spec sheets.",
+   "mine": [
+    "title"
+   ],
+   "markdown": "| Model | Weights 16-bit | Weights 4-bit | Smallest setup, 4-bit | Speed ceiling, 4-bit |\n|---|---|---|---|---|\n| gpt-oss-20b | 42 GB | 11 GB | RTX 4090 (24 GB) | \u2264 560 tok/s |\n| Gemma 3 27B | 54 GB | 14 GB | RTX 4090 (24 GB) | \u2264 75 tok/s |\n| gpt-oss-120b | 234 GB | 59 GB | 1 \u00d7 H100 (80 GB) | \u2264 1,314 tok/s |\n| Qwen3-235B-A22B | 470 GB | 118 GB | 1 \u00d7 H200 (141 GB) | \u2264 436 tok/s |\n| DeepSeek-V3 | 1,342 GB | 336 GB | 8 \u00d7 H100 (640 GB) | \u2264 1,449 tok/s |\n| Amazon Ergo | 2,200 GB | 550 GB | 8 \u00d7 H200 (1128 GB) | \u2264 1,396 tok/s |",
+   "file": "/social/three-numbers-open-weights/static/03.png",
+   "kb": 173
+  },
+  {
+   "title": "Which of the three numbers each lever moves",
+   "alt": "Table: six levers (parameters, active parameters, precision, context, hardware, your test set) and how each moves memory, speed and quality",
+   "caption": "Precision and context move all three. Everything else moves one or two.",
+   "mine": [
+    "title"
+   ],
+   "markdown": "| Lever | Memory | Speed | Quality |\n|---|---|---|---|\n| Parametershow big the model is | Every parameter has to sit in memory. | Only if they are all active (not mixture-of-experts). | More room for what it learned. |\n| Active parametersused per token | \u2013 | Each new token reads all of them once. | \u2013 |\n| Precision16-bit, 8-bit, 4-bit | Fewer bytes per parameter. | Fewer bytes to read per token. | A little rounding, which you measure. |\n| Contextwhat you paste in | Every token takes space. | More to read before the first word, and slower words after. | Either way: helps if the answer is there, hurts if it's buried. |\n| HardwareGB and GB/s | How much fits. | How fast it can read. | \u2013 |\n| Your test setthe eval | \u2013 | \u2013 | The only way to get this number. |",
+   "file": "/social/three-numbers-open-weights/static/04.png",
+   "kb": 192
+  },
+  {
+   "title": "Rounding every parameter, for the '0.5208' parameter example",
+   "alt": "As precision drops from 16 to 2 bits, the parameter snaps further from its value and at 2-bit the model's top next word flips from 'mat' to 'keyboard'",
+   "caption": "A toy example: 5 words with 64 made-up parameters each, rounded the simplest way. Real models have billions of parameters and round in small blocks, each with its own scale, so they lose much less than this toy example at the same number of bits.",
+   "mine": [],
+   "file": "/social/three-numbers-open-weights/static/05.gif",
+   "kb": 207
+  },
+  {
+   "title": "Same memory: a big image with rounded colours beats a small exact one",
+   "alt": "A big image at 4-bit colour next to a small image with exact colours, same memory; zoomed in, the caf\u00e9 sign is readable only in the big one",
+   "caption": "Colour depth works like precision: bits per value. Zoomed in, only the big image keeps the sign readable.",
+   "mine": [
+    "title",
+    "caption"
+   ],
+   "file": "/social/three-numbers-open-weights/static/06.png",
+   "kb": 263
+  }
+ ]
+}
